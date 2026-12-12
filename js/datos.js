@@ -1,5 +1,5 @@
-// Datos guardados en el teléfono (localStorage).
-// Más adelante se sincronizarán con el servidor de Cloudflare.
+// Datos guardados en el teléfono (localStorage) y preparados para sincronizar.
+// Cada elemento lleva `actualizado` (ms) y `borrado`; gana el cambio más reciente.
 
 const CLAVE = 'calendario.v1';
 
@@ -42,18 +42,40 @@ const CATEGORIAS_INICIALES = {
   ],
 };
 
+const LISTAS = { evento: 'eventos', movimiento: 'movimientos' };
+
 function vacio() {
-  return { version: 1, eventos: [], movimientos: [], categorias: structuredClone(CATEGORIAS_INICIALES) };
+  return {
+    version: 2,
+    eventos: [],
+    movimientos: [],
+    categorias: structuredClone(CATEGORIAS_INICIALES),
+    sync: { version: 0, pendientes: {} },
+  };
+}
+
+// Versión 1 (sin sincronización) -> versión 2
+function migrar(datos) {
+  const base = { ...vacio(), ...datos };
+  if (!datos.version || datos.version < 2) {
+    const ahora = Date.now();
+    base.sync = { version: 0, pendientes: {} };
+    for (const lista of ['eventos', 'movimientos']) {
+      base[lista] = (base[lista] ?? []).map((x) => ({ actualizado: ahora, borrado: false, ...x }));
+      for (const x of base[lista]) base.sync.pendientes[x.id] = x.actualizado;
+    }
+    base.version = 2;
+  }
+  return base;
 }
 
 let estado = cargar();
+const oyentes = new Set();
 
 function cargar() {
   try {
     const texto = localStorage.getItem(CLAVE);
-    if (!texto) return vacio();
-    const datos = JSON.parse(texto);
-    return { ...vacio(), ...datos };
+    return texto ? migrar(JSON.parse(texto)) : vacio();
   } catch {
     return vacio();
   }
@@ -63,22 +85,65 @@ function guardar() {
   localStorage.setItem(CLAVE, JSON.stringify(estado));
 }
 
+function avisarCambio() {
+  for (const f of oyentes) f();
+}
+
 function nuevoId() {
   return crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
 }
 
-export function eventos() { return estado.eventos; }
-export function movimientos() { return estado.movimientos; }
+export function alCambiar(funcion) { oyentes.add(funcion); }
+
+export function eventos() { return estado.eventos.filter((e) => !e.borrado); }
+export function movimientos() { return estado.movimientos.filter((m) => !m.borrado); }
 export function categorias(tipo) { return estado.categorias[tipo] ?? []; }
 export function categoria(tipo, id) { return categorias(tipo).find((c) => c.id === id); }
 export function icono(nombre) { return ICONOS[nombre] ?? ICONOS.persona; }
 
-export function anadirEvento(evento) {
-  estado.eventos.push({ id: nuevoId(), creado: new Date().toISOString(), ...evento });
+function anadir(tipo, valores) {
+  const ahora = Date.now();
+  const item = { id: nuevoId(), creado: new Date(ahora).toISOString(), ...valores, actualizado: ahora, borrado: false };
+  estado[LISTAS[tipo]].push(item);
+  estado.sync.pendientes[item.id] = ahora;
   guardar();
+  avisarCambio();
+  return item;
 }
 
-export function anadirMovimiento(movimiento) {
-  estado.movimientos.push({ id: nuevoId(), creado: new Date().toISOString(), ...movimiento });
+export const anadirEvento = (evento) => anadir('evento', evento);
+export const anadirMovimiento = (movimiento) => anadir('movimiento', movimiento);
+
+// ---------- Sincronización ----------
+
+export function versionSync() { return estado.sync.version; }
+export function hayPendientes() { return Object.keys(estado.sync.pendientes).length > 0; }
+
+export function cambiosPendientes() {
+  const salida = [];
+  for (const [tipo, lista] of Object.entries(LISTAS)) {
+    for (const item of estado[lista]) {
+      if (item.id in estado.sync.pendientes) {
+        salida.push({ id: item.id, tipo, datos: item, actualizado: item.actualizado, borrado: !!item.borrado });
+      }
+    }
+  }
+  return salida;
+}
+
+// Aplica la respuesta del servidor. `enviados` son los cambios que se mandaron.
+export function aplicarServidor(respuesta, enviados) {
+  for (const c of enviados) {
+    if (estado.sync.pendientes[c.id] === c.actualizado) delete estado.sync.pendientes[c.id];
+  }
+  for (const c of respuesta.cambios) {
+    const lista = estado[LISTAS[c.tipo]];
+    if (!lista) continue;
+    const i = lista.findIndex((x) => x.id === c.id);
+    if (i >= 0 && lista[i].actualizado > c.actualizado) continue;
+    const item = { ...c.datos, id: c.id, actualizado: c.actualizado, borrado: c.borrado };
+    if (i >= 0) lista[i] = item; else lista.push(item);
+  }
+  estado.sync.version = respuesta.version;
   guardar();
 }

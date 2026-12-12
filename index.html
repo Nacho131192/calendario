@@ -99,6 +99,34 @@
   </form>
 </dialog>
 
+<dialog id="hoja-ajustes" class="hoja" aria-labelledby="titulo-hoja-ajustes">
+  <div class="hoja-contenido">
+    <header class="hoja-cabecera">
+      <h2 id="titulo-hoja-ajustes">Avisos y copia</h2>
+      <button type="button" class="boton-icono" data-cerrar aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+
+    <section class="bloque">
+      <h3>Copia de seguridad</h3>
+      <p class="estado" id="estado-copia"></p>
+      <form id="form-clave" class="fila-clave">
+        <label class="campo">Clave de acceso
+          <input type="password" name="clave" autocomplete="current-password" required></label>
+        <button type="submit" class="boton boton-principal">Conectar</button>
+      </form>
+      <button type="button" class="boton boton-blanco" id="boton-sincronizar">Sincronizar ahora</button>
+    </section>
+
+    <section class="bloque">
+      <h3>Avisos en este dispositivo</h3>
+      <p class="estado" id="estado-avisos"></p>
+      <button type="button" class="boton boton-acento" id="boton-activar-avisos">Activar avisos</button>
+      <button type="button" class="boton boton-blanco" id="boton-prueba">Enviar aviso de prueba</button>
+    </section>
+  </div>
+</dialog>
+
 <div id="aviso-flotante" class="aviso-flotante" role="status" aria-live="polite"></div>
 </body>
 </html>

@@ -168,6 +168,20 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .importe-caja input { font-family: var(--serif); font-size: 32px !important; font-weight: 600 !important; min-height: 64px !important; background: transparent !important; }
 .importe-caja span { font-family: var(--serif); font-size: 24px; color: var(--tinta-suave); }
 
+/* Hoja de ajustes */
+.hoja-contenido { padding: 18px 20px calc(env(safe-area-inset-bottom) + 20px); display: flex; flex-direction: column; gap: 16px; }
+.bloque { background: var(--superficie); border-radius: var(--radio); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.bloque h3 { margin: 0; font-family: var(--serif); font-size: 18px; font-weight: 600; }
+.bloque .estado { margin: 0; font-size: 14px; color: var(--tinta-suave); line-height: 1.4; }
+.bloque .estado strong { color: var(--tinta); }
+.bloque .campo input { background: var(--fondo); }
+.bloque .boton { flex: none; width: 100%; }
+.bloque .boton-blanco { background: var(--fondo); }
+.bloque [hidden] { display: none; }
+.fila-clave { display: flex; flex-direction: column; gap: 10px; }
+.punto-aviso { position: relative; }
+.punto-aviso::after { content: ''; position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 4px; background: var(--acento); }
+
 /* Aviso flotante */
 .aviso-flotante {
   position: fixed; left: 50%; bottom: calc(var(--alto-pestanas) + env(safe-area-inset-bottom) + 14px);

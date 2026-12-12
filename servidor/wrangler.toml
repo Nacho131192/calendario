@@ -1,0 +1,20 @@
+name = "calendario-servidor"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+# Revisa cada minuto si hay avisos que enviar.
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "calendario"
+database_id = "85808a1c-d37a-4543-ab2d-98e5b7caf3ca"
+
+[vars]
+ORIGENES = "https://nacho131192.github.io,http://localhost:8000"
+VAPID_CONTACTO = "https://nacho131192.github.io/calendario/"
+VAPID_PUBLICA = "BKj-rL5IrC8jx4gwrW8qEcqfsEsyrXCwIdruTvvL7h_lBTPjok55tJJq1ImdQDvxVS60SsjIuN8-Yb17lUoZnKg"
+
+# Secretos (no van en el repositorio): CLAVE_ACCESO y VAPID_PRIVADA.

@@ -1,4 +1,5 @@
 import * as datos from './datos.js';
+import * as sync from './sync.js';
 import {
   claveFecha, sumarDias, fechaLarga, fechaCorta, saludo, ocurreEl,
   euros, leerImporte, describirAviso,
@@ -72,7 +73,7 @@ function pintarHoy() {
         <div class="fecha">${fechaLarga(hoy)}</div>
         <h1>${saludo(ahora)}, ${NOMBRE}</h1>
       </div>
-      <button class="boton-icono" aria-label="Avisos" data-accion="avisos">${SVG_CAMPANA}</button>
+      <button class="boton-icono${sync.conectado() ? '' : ' punto-aviso'}" aria-label="Avisos y copia de seguridad" data-accion="avisos">${SVG_CAMPANA}</button>
     </header>
 
     <section class="saldo" aria-label="Saldo del mes">
@@ -212,7 +213,7 @@ formMovimiento.addEventListener('submit', (e) => {
 document.querySelectorAll('[data-cerrar]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
 
 // Cerrar la hoja al tocar fuera de ella.
-[hojaEvento, hojaMovimiento].forEach((hoja) => hoja.addEventListener('click', (e) => {
+[hojaEvento, hojaMovimiento, document.getElementById('hoja-ajustes')].forEach((hoja) => hoja.addEventListener('click', (e) => {
   if (e.target === hoja) hoja.close();
 }));
 
@@ -220,7 +221,7 @@ vista.addEventListener('click', (e) => {
   const accion = e.target.closest('[data-accion]')?.dataset.accion;
   if (accion === 'nuevo-evento') abrirEvento();
   if (accion === 'nuevo-movimiento') abrirMovimiento();
-  if (accion === 'avisos') avisar('Los avisos llegan en la fase 4');
+  if (accion === 'avisos') abrirAjustes();
 });
 
 let temporizador;
@@ -232,13 +233,100 @@ function avisar(texto) {
   temporizador = setTimeout(() => caja.classList.remove('visible'), 2200);
 }
 
+// ---------- Avisos y copia de seguridad ----------
+
+const hojaAjustes = document.getElementById('hoja-ajustes');
+const formClave = document.getElementById('form-clave');
+const botonSincronizar = document.getElementById('boton-sincronizar');
+const botonActivar = document.getElementById('boton-activar-avisos');
+const botonPrueba = document.getElementById('boton-prueba');
+const estadoCopia = document.getElementById('estado-copia');
+const estadoAvisos = document.getElementById('estado-avisos');
+
+const horaCorta = (ms) => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(ms);
+
+async function pintarAjustes() {
+  const con = sync.conectado();
+  formClave.hidden = con;
+  botonSincronizar.hidden = !con;
+  const ultima = sync.ultimaSync();
+  estadoCopia.innerHTML = con
+    ? `<strong>Conectado.</strong> Tus datos se guardan también en tu servidor.${ultima ? ` Última copia: ${horaCorta(ultima)}.` : ''}${datos.hayPendientes() ? ' Hay cambios pendientes de subir.' : ''}`
+    : 'Escribe tu clave de acceso para guardar una copia en tu servidor y usar la app también en el ordenador.';
+
+  botonActivar.hidden = true;
+  botonPrueba.hidden = true;
+  if (!con) {
+    estadoAvisos.textContent = 'Primero conecta la copia de seguridad.';
+  } else if (!sync.avisosDisponibles()) {
+    estadoAvisos.textContent = sync.esAppInstalada()
+      ? 'Este navegador no admite avisos.'
+      : 'En el iPhone, los avisos solo funcionan abriendo la app desde su icono de la pantalla de inicio.';
+  } else if (await sync.avisosActivos()) {
+    estadoAvisos.innerHTML = '<strong>Activados.</strong> Recibirás los avisos de tus eventos aunque la app esté cerrada.';
+    botonPrueba.hidden = false;
+  } else if (Notification.permission === 'denied') {
+    estadoAvisos.textContent = 'Has bloqueado los avisos. Actívalos en Ajustes del iPhone → Notificaciones → Calendario.';
+  } else {
+    estadoAvisos.textContent = 'Aún no están activados en este dispositivo.';
+    botonActivar.hidden = false;
+  }
+}
+
+function abrirAjustes() {
+  formClave.reset();
+  pintarAjustes();
+  hojaAjustes.showModal();
+}
+
+async function conAviso(boton, tarea, exito) {
+  boton.disabled = true;
+  try {
+    await tarea();
+    if (exito) avisar(exito);
+  } catch (error) {
+    avisar(error.estado === 401 ? 'Clave incorrecta' : error.message || 'Sin conexión con el servidor');
+  } finally {
+    boton.disabled = false;
+    pintarAjustes();
+    navegarSiNoHayHojaDeFormulario();
+  }
+}
+
+function navegarSiNoHayHojaDeFormulario() {
+  if (!hojaEvento.open && !hojaMovimiento.open) navegar();
+}
+
+formClave.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const valor = formClave.clave.value.trim();
+  conAviso(formClave.querySelector('button'), () => sync.conectar(valor), 'Conectado');
+});
+botonSincronizar.addEventListener('click', () => conAviso(botonSincronizar, () => sync.sincronizar(), 'Sincronizado'));
+botonActivar.addEventListener('click', () => conAviso(botonActivar, () => sync.activarAvisos(), 'Avisos activados'));
+botonPrueba.addEventListener('click', () => conAviso(botonPrueba, () => sync.avisoDePrueba(), 'Aviso de prueba enviado'));
+
+// Sincroniza en segundo plano tras cada cambio (agrupando los cambios seguidos).
+let esperaSync;
+function sincronizarLuego(retraso = 800) {
+  clearTimeout(esperaSync);
+  esperaSync = setTimeout(() => {
+    sync.sincronizar().then((hecho) => { if (hecho) navegarSiNoHayHojaDeFormulario(); }).catch(() => {});
+  }, retraso);
+}
+datos.alCambiar(() => sincronizarLuego());
+window.addEventListener('online', () => sincronizarLuego(0));
+
 // ---------- Arranque ----------
 
 navegar();
+sincronizarLuego(0);
 
-// Refrescar «Hoy» al volver a la app (cambia el día, el saludo…).
+// Al volver a la app: refrescar «Hoy» (cambia el día, el saludo…) y traer cambios del ordenador.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && !document.querySelector('dialog[open]')) navegar();
+  if (document.visibilityState !== 'visible') return;
+  if (!document.querySelector('dialog[open]')) navegar();
+  sincronizarLuego(0);
 });
 
 if ('serviceWorker' in navigator) {

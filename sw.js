@@ -1,14 +1,16 @@
-// Permite abrir la app sin conexión.
+// Funcionamiento sin conexión y avisos push.
 // Cambia VERSION cada vez que publiques cambios para que el teléfono los recoja.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `calendario-${VERSION}`;
 const ARCHIVOS = [
   './',
   'index.html',
   'css/estilos.css',
   'js/app.js',
+  'js/config.js',
   'js/datos.js',
   'js/fechas.js',
+  'js/sync.js',
   'manifest.webmanifest',
   'iconos/icono.svg',
   'iconos/icono-180.png',
@@ -29,12 +31,17 @@ self.addEventListener('activate', (e) => {
 });
 
 // Primero la red (para recibir cambios); si no hay conexión, la copia guardada.
+// Las peticiones al servidor de datos no se guardan nunca.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  const propio = url.origin === location.origin;
+  const fuentes = url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com');
+  if (!propio && !fuentes) return;
   e.respondWith(
     fetch(e.request)
       .then((respuesta) => {
-        if (respuesta.ok && (new URL(e.request.url).origin === location.origin || e.request.url.includes('fonts.g'))) {
+        if (respuesta.ok) {
           const copia = respuesta.clone();
           caches.open(CACHE).then((c) => c.put(e.request, copia));
         }
@@ -42,4 +49,27 @@ self.addEventListener('fetch', (e) => {
       })
       .catch(() => caches.match(e.request).then((r) => r ?? caches.match('index.html'))),
   );
+});
+
+// Aviso recibido del servidor.
+self.addEventListener('push', (e) => {
+  let datos = {};
+  try { datos = e.data ? e.data.json() : {}; } catch { datos = { cuerpo: e.data?.text() }; }
+  e.waitUntil(self.registration.showNotification(datos.titulo ?? 'Calendario', {
+    body: datos.cuerpo ?? '',
+    tag: datos.etiqueta,
+    icon: 'iconos/icono-192.png',
+    badge: 'iconos/icono-192.png',
+    data: { url: './' },
+  }));
+});
+
+// Tocar el aviso abre la app.
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const ventanas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const v of ventanas) if ('focus' in v) return v.focus();
+    return self.clients.openWindow(e.notification.data?.url ?? './');
+  })());
 });
