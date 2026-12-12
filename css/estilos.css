@@ -377,3 +377,4 @@ html, body { touch-action: manipulation; }
 .semana-compacta-cabecera h2 { margin: 0; font-family: var(--serif); font-size: 18px; font-weight: 600; }
 .semana-compacta-cabecera a { font-size: 13px; font-weight: 700; color: var(--tinta-suave); text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
 .semana-compacta .celda { min-height: 84px; }
+.semana-compacta .dias-semana .hoy { color: var(--tinta); }

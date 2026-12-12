@@ -74,21 +74,28 @@ function celda(d, contenido, hoy, fuera = false) {
       </button>`;
 }
 
-// Semana actual (de lunes a domingo) con la estética del mes, para la pantalla Hoy.
+// Semana móvil para la pantalla Hoy: ayer, hoy y los 5 días siguientes,
+// con la estética del mes. Las letras de los días se ajustan a cada columna.
+const LETRAS = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+
 export function semanaCompacta() {
-  const lunes = lunesDe(hoyDia());
-  const domingo = sumarDias(lunes, 6);
-  const contenido = contenidoEntre(lunes, domingo);
+  const inicio = sumarDias(hoyDia(), -1);
+  const fin = sumarDias(inicio, 6);
+  const contenido = contenidoEntre(inicio, fin);
   const hoy = claveFecha(hoyDia());
+  let letras = '';
   let celdas = '';
-  for (let d = new Date(lunes); d <= domingo; d = sumarDias(d, 1)) celdas += celda(d, contenido, hoy);
+  for (let d = new Date(inicio); d <= fin; d = sumarDias(d, 1)) {
+    letras += `<span${claveFecha(d) === hoy ? ' class="hoy"' : ''}>${LETRAS[d.getDay()]}</span>`;
+    celdas += celda(d, contenido, hoy, claveFecha(d) < hoy);
+  }
   return `
-    <section class="mes semana-compacta" aria-label="Esta semana">
+    <section class="mes semana-compacta" aria-label="Tu semana: de ayer a dentro de cinco días">
       <div class="semana-compacta-cabecera">
-        <h2>Esta semana</h2>
+        <h2>Tu semana</h2>
         <a href="#calendario">Ver calendario</a>
       </div>
-      <div class="dias-semana" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+      <div class="dias-semana" aria-hidden="true">${letras}</div>
       <div class="rejilla-mes">${celdas}</div>
     </section>`;
 }
