@@ -195,3 +195,106 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
   .hoja[open] { animation: none; }
   .aviso-flotante { transition: none; }
 }
+
+/* ---------- Fase 2 ---------- */
+
+/* Filas que se pueden tocar */
+.fila {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 7px 0; border: none; background: none; text-align: left; color: inherit;
+  border-bottom: 1px solid #EEF0EA; min-height: 48px;
+}
+.tarjeta > .fila:last-child, .dia-contenido > .fila:last-child { border-bottom: none; }
+.fila-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.fila-titulo { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.fila-detalle { font-size: 12px; color: var(--tinta-suave); margin-top: 1px; }
+.fila-importe { font-size: 15px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fila-importe.ingreso { color: var(--ingreso); }
+.fila-importe.apagado { font-size: 13px; color: var(--gasto); }
+.fila.vacia { font-size: 13px; color: var(--tinta-suave); min-height: 40px; }
+.boton-pequeno {
+  height: 34px; padding: 0 12px; border-radius: 17px; border: none; flex-shrink: 0;
+  background: var(--bosque); color: var(--crema); font-size: 12px; font-weight: 700;
+}
+.rejilla-dias .fila-fijo { flex-wrap: wrap; }
+.rejilla-dias .fila-fijo .boton-pequeno { width: 100%; }
+.tarjeta-fijos { background: #FBE3D0; }
+.tarjeta-fijos .fila { border-bottom-color: #F1CDB1; }
+.tarjeta-fijos .fila-detalle { color: #6E3A12; }
+
+/* Cabeceras y botones */
+.grupo-botones { display: flex; gap: 6px; align-items: center; }
+.titulo-mes span { color: var(--tinta-suave); font-weight: 400; }
+.boton-chip {
+  height: 44px; padding: 0 16px; border-radius: 22px; border: none;
+  background: var(--superficie); color: var(--tinta); font-size: 13px; font-weight: 700;
+}
+.boton-acento-redondo { background: var(--acento); color: var(--sobre-acento); }
+.boton-acento-redondo svg { stroke-width: 2.2; width: 18px; height: 18px; }
+.barra-cal { display: flex; gap: 8px; align-items: center; margin-top: -4px; }
+.segmentado-botones { flex: 1; }
+.segmentado-botones button {
+  border: none; background: transparent; padding: 10px 0; border-radius: 22px;
+  font-size: 14px; font-weight: 700; color: var(--tinta);
+}
+.segmentado-botones button[aria-pressed="true"] { background: var(--bosque); color: var(--crema); }
+.titulo-grupo { margin: 4px 0 -8px; font-size: 12px; font-weight: 700; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: 0.02em; }
+.vacio.centrado { text-align: center; padding: 24px 0; }
+
+/* Mes */
+.mes { background: var(--superficie); border-radius: var(--radio); padding: 10px 4px 6px; }
+.dias-semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 11px; font-weight: 700; color: var(--tinta-suave); margin-bottom: 4px; }
+.rejilla-mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.celda {
+  min-height: 92px; border: none; border-top: 1px solid #EEF0EA; background: none; color: var(--tinta);
+  padding: 4px 2px 3px; display: flex; flex-direction: column; gap: 2px; align-items: stretch; text-align: left; min-width: 0;
+}
+.celda-numero { font-size: 12px; font-weight: 700; padding: 1px 5px; align-self: flex-start; border-radius: 9px; }
+.celda.fuera .celda-numero { color: #A3AFA6; }
+.celda.fuera .pastilla { opacity: 0.55; }
+.celda.hoy { background: #F4F6F1; border-radius: 10px; }
+.celda.hoy .celda-numero { background: var(--bosque); color: var(--crema); }
+.pastilla {
+  font-size: 9.5px; font-weight: 700; line-height: 1.25; padding: 2px 3px; border-radius: 5px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pastilla.hecha { opacity: 0.55; text-decoration: line-through; }
+.mas-items { font-size: 10px; font-weight: 700; color: var(--tinta-suave); padding-left: 3px; }
+
+/* Semana */
+.semana { display: flex; flex-direction: column; gap: 10px; }
+.dia-semana { display: flex; gap: 12px; align-items: flex-start; }
+.dia-fecha {
+  width: 48px; flex-shrink: 0; border: none; background: none; color: var(--tinta);
+  display: flex; flex-direction: column; align-items: center; padding: 6px 0; border-radius: 14px;
+}
+.dia-fecha span { font-size: 11px; font-weight: 700; color: var(--tinta-suave); }
+.dia-fecha strong { font-family: var(--serif); font-size: 24px; font-weight: 600; line-height: 1.1; }
+.dia-semana.hoy .dia-fecha { background: var(--bosque); }
+.dia-semana.hoy .dia-fecha span, .dia-semana.hoy .dia-fecha strong { color: var(--crema); }
+.dia-contenido { flex: 1; min-width: 0; padding: 4px 14px; }
+
+/* Movimientos */
+.selector-mes { display: flex; align-items: center; gap: 2px; margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--tinta-suave); }
+.boton-flecha { width: 32px; height: 32px; border: none; background: none; color: var(--tinta-suave); display: inline-flex; align-items: center; justify-content: center; padding: 0; margin: 0 -6px; }
+.boton-flecha svg { width: 16px; height: 16px; stroke-width: 2.2; }
+.boton-flecha:first-child { margin-left: -9px; }
+.totales { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.totales div { background: var(--superficie); border-radius: 16px; padding: 10px 12px; }
+.totales small { display: block; font-size: 11px; font-weight: 700; color: var(--tinta-suave); }
+.totales strong { display: block; font-size: 15px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.totales .ingreso { color: var(--ingreso); }
+.totales .gasto { color: var(--gasto); }
+.totales .oscuro { background: var(--bosque); color: var(--crema); }
+.totales .oscuro small { color: var(--crema-suave); }
+
+/* Hojas */
+.hoja form { gap: 12px; }
+.ayuda, .nota-hoja { margin: -4px 0 0; font-size: 12px; color: var(--tinta-suave); line-height: 1.4; }
+.nota-hoja { margin: 0; }
+.boton-borrar { flex: none; width: 100%; background: transparent; color: var(--gasto); border: 1.5px solid #E7C3B2; }
+.boton-borrar.armado { background: var(--gasto); color: #FFF; border-color: var(--gasto); }
+.hoja .boton-blanco { flex: none; width: 100%; }
+.hoja-contenido .titulo-grupo { margin: 4px 0 -6px; }
+.hoja-contenido .tarjeta { padding: 4px 16px; }
+[hidden] { display: none !important; }

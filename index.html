@@ -32,6 +32,7 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a8 8 0 1 0 8 8h-8z"/><path d="M14 3.5A8 8 0 0 1 20.5 10H14z"/></svg>Resumen</a>
 </nav>
 
+<!-- Evento -->
 <dialog id="hoja-evento" class="hoja" aria-labelledby="titulo-hoja-evento">
   <form method="dialog" id="form-evento">
     <header class="hoja-cabecera">
@@ -39,6 +40,7 @@
       <button type="button" class="boton-icono" data-cerrar aria-label="Cerrar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </header>
+    <input type="hidden" name="id">
     <label class="campo">Título
       <input name="titulo" required maxlength="80" autocomplete="off" placeholder="Revisión de la moto"></label>
     <div class="fila-campos">
@@ -46,14 +48,16 @@
       <label class="campo">Hora <input type="time" name="hora"></label>
     </div>
     <label class="interruptor"><input type="checkbox" name="todoElDia"> Todo el día</label>
-    <label class="campo">Categoría <select name="categoria" data-categorias="evento"></select></label>
-    <label class="campo">Repetición
-      <select name="repeticion">
-        <option value="no">No se repite</option>
-        <option value="semanal">Cada semana</option>
-        <option value="mensual">Cada mes</option>
-        <option value="anual">Cada año</option>
-      </select></label>
+    <div class="fila-campos">
+      <label class="campo">Categoría <select name="categoria" data-categorias="evento"></select></label>
+      <label class="campo">Repetición
+        <select name="repeticion">
+          <option value="no">No se repite</option>
+          <option value="semanal">Cada semana</option>
+          <option value="mensual">Cada mes</option>
+          <option value="anual">Cada año</option>
+        </select></label>
+    </div>
     <fieldset class="campo avisos">
       <legend>Avisos</legend>
       <div class="chips">
@@ -73,10 +77,13 @@
       </div>
     </fieldset>
     <label class="campo">Nota <textarea name="nota" rows="2" maxlength="500"></textarea></label>
+    <p class="nota-hoja" data-solo-edicion>Si el evento se repite, los cambios y el borrado afectan a todas sus fechas.</p>
     <button type="submit" class="boton boton-principal">Guardar evento</button>
+    <button type="button" class="boton boton-borrar" data-borrar data-solo-edicion>Borrar evento</button>
   </form>
 </dialog>
 
+<!-- Movimiento -->
 <dialog id="hoja-movimiento" class="hoja" aria-labelledby="titulo-hoja-movimiento">
   <form method="dialog" id="form-movimiento">
     <header class="hoja-cabecera">
@@ -84,6 +91,7 @@
       <button type="button" class="boton-icono" data-cerrar aria-label="Cerrar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </header>
+    <input type="hidden" name="id">
     <div class="segmentado" role="radiogroup" aria-label="Tipo">
       <label><input type="radio" name="tipo" value="gasto" checked> Gasto</label>
       <label><input type="radio" name="tipo" value="ingreso"> Ingreso</label>
@@ -92,13 +100,114 @@
       <span class="importe-caja"><input name="importe" required inputmode="decimal" autocomplete="off" placeholder="0,00"><span>€</span></span></label>
     <div class="fila-campos">
       <label class="campo">Fecha <input type="date" name="fecha" required></label>
-      <label class="campo">Categoría <select name="categoria" data-categorias="movimiento"></select></label>
+      <label class="campo">Categoría <select name="categoria"></select></label>
     </div>
     <label class="campo">Nota <input name="nota" maxlength="200" autocomplete="off" placeholder="¿Qué ha sido exactamente?"></label>
+    <p class="nota-hoja" data-nota-fijo hidden></p>
     <button type="submit" class="boton boton-principal">Guardar movimiento</button>
+    <button type="button" class="boton boton-borrar" data-borrar data-solo-edicion>Borrar movimiento</button>
   </form>
 </dialog>
 
+<!-- Fijo -->
+<dialog id="hoja-fijo" class="hoja" aria-labelledby="titulo-hoja-fijo">
+  <form method="dialog" id="form-fijo">
+    <header class="hoja-cabecera">
+      <h2 id="titulo-hoja-fijo">Nuevo fijo</h2>
+      <button type="button" class="boton-icono" data-cerrar aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    <input type="hidden" name="id">
+    <div class="segmentado" role="radiogroup" aria-label="Tipo">
+      <label><input type="radio" name="tipo" value="gasto" checked> Gasto</label>
+      <label><input type="radio" name="tipo" value="ingreso"> Ingreso</label>
+    </div>
+    <label class="campo">Nombre
+      <input name="nombre" required maxlength="60" autocomplete="off" placeholder="Hipoteca, Netflix, nómina…"></label>
+    <label class="campo importe">Importe
+      <span class="importe-caja"><input name="importe" inputmode="decimal" autocomplete="off" placeholder="Variable"><span>€</span></span></label>
+    <p class="ayuda">Déjalo vacío si cambia cada vez (luz, agua…): lo pondrás al confirmar.</p>
+    <div class="fila-campos">
+      <label class="campo">Frecuencia
+        <select name="frecuencia">
+          <option value="mensual">Mensual</option>
+          <option value="bimestral">Cada 2 meses</option>
+          <option value="trimestral">Cada 3 meses</option>
+          <option value="anual">Anual</option>
+        </select></label>
+      <label class="campo">Categoría <select name="categoria"></select></label>
+    </div>
+    <label class="campo">Próximo cargo <input type="date" name="fechaInicio"></label>
+    <p class="ayuda">Se repetirá a partir de esa fecha. Sin fecha, queda como «por completar».</p>
+    <label class="campo">Termina
+      <select name="modoFin">
+        <option value="nunca">No termina</option>
+        <option value="fecha">En una fecha</option>
+        <option value="cuotas">Tras un número de cuotas</option>
+      </select></label>
+    <label class="campo" data-fin="fecha" hidden>Último cargo <input type="date" name="fechaFin"></label>
+    <label class="campo" data-fin="cuotas" hidden>Cuotas que quedan (contando la próxima)
+      <input type="number" name="cuotas" min="1" max="999" inputmode="numeric"></label>
+    <p class="ayuda" data-resumen-fin></p>
+    <label class="campo">Aviso
+      <select name="aviso">
+        <option value="">Sin aviso</option>
+        <option value="0">El mismo día (9:00)</option>
+        <option value="1440" selected>1 día antes (9:00)</option>
+        <option value="4320">3 días antes (9:00)</option>
+        <option value="10080">1 semana antes (9:00)</option>
+      </select></label>
+    <label class="campo">Nota <input name="nota" maxlength="200" autocomplete="off"></label>
+    <button type="submit" class="boton boton-principal">Guardar fijo</button>
+    <button type="button" class="boton boton-borrar" data-borrar data-solo-edicion>Borrar fijo</button>
+  </form>
+</dialog>
+
+<!-- Confirmar un cargo fijo -->
+<dialog id="hoja-confirmar" class="hoja" aria-labelledby="titulo-hoja-confirmar">
+  <form method="dialog" id="form-confirmar">
+    <header class="hoja-cabecera">
+      <h2 id="titulo-hoja-confirmar">Confirmar</h2>
+      <button type="button" class="boton-icono" data-cerrar aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    <p class="ayuda" data-detalle></p>
+    <label class="campo importe">Importe
+      <span class="importe-caja"><input name="importe" required inputmode="decimal" autocomplete="off" placeholder="0,00"><span>€</span></span></label>
+    <label class="campo">Fecha del cargo <input type="date" name="fecha" required></label>
+    <label class="interruptor"><input type="checkbox" name="guardarImporte"> Usar este importe a partir de ahora</label>
+    <button type="submit" class="boton boton-principal">Confirmar cargo</button>
+    <button type="button" class="boton boton-blanco" data-omitir>Este mes no hubo cargo</button>
+  </form>
+</dialog>
+
+<!-- Un día del calendario -->
+<dialog id="hoja-dia" class="hoja" aria-labelledby="titulo-hoja-dia">
+  <div class="hoja-contenido">
+    <header class="hoja-cabecera">
+      <h2 id="titulo-hoja-dia">Día</h2>
+      <button type="button" class="boton-icono" data-cerrar aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="tarjeta" data-lista></div>
+    <button type="button" class="boton boton-principal" data-nuevo-en-dia>Nuevo evento este día</button>
+  </div>
+</dialog>
+
+<!-- Lista de fijos -->
+<dialog id="hoja-fijos" class="hoja" aria-labelledby="titulo-hoja-fijos">
+  <div class="hoja-contenido">
+    <header class="hoja-cabecera">
+      <h2 id="titulo-hoja-fijos">Fijos</h2>
+      <button type="button" class="boton-icono" data-cerrar aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div data-lista></div>
+    <button type="button" class="boton boton-principal" data-nuevo-fijo>Nuevo fijo</button>
+  </div>
+</dialog>
+
+<!-- Avisos y copia de seguridad -->
 <dialog id="hoja-ajustes" class="hoja" aria-labelledby="titulo-hoja-ajustes">
   <div class="hoja-contenido">
     <header class="hoja-cabecera">

@@ -33,7 +33,18 @@ export function ocurreEl(evento, a, m, d) {
   const dia = Date.UTC(a, m - 1, d);
   const inicio = Date.UTC(ai, mi - 1, di);
   if (dia < inicio) return false;
+  if (evento.hasta) {
+    const [ah, mh, dh] = evento.hasta.split('-').map(Number);
+    if (dia > Date.UTC(ah, mh - 1, dh)) return false;
+  }
   switch (evento.repeticion) {
+    case 'meses': {
+      // Cada N meses (fijos), con días 29-31 ajustados al fin de mes.
+      const meses = (a - ai) * 12 + (m - mi);
+      if (meses % (evento.cadaMeses ?? 1) !== 0) return false;
+      const ultimo = new Date(Date.UTC(a, m, 0)).getUTCDate();
+      return d === Math.min(di, ultimo);
+    }
     case 'semanal': return new Date(dia).getUTCDay() === new Date(inicio).getUTCDay();
     case 'mensual': {
       const ultimo = new Date(Date.UTC(a, m, 0)).getUTCDate();
@@ -73,6 +84,24 @@ export function avisosPendientes(eventos, ahora, ventanaMin = 10) {
   return salida;
 }
 
+const PASOS = { mensual: 1, bimestral: 2, trimestral: 3, anual: 12 };
+
+// Un fijo se trata como un evento de todo el día que se repite cada N meses.
+export function eventoDeFijo(fijo) {
+  if (!fijo.fechaInicio) return null;
+  const importe = fijo.importe != null ? ` · ${fijo.importe.toFixed(2).replace('.', ',')} €` : '';
+  return {
+    id: `fijo:${fijo.id}`,
+    titulo: `${fijo.nombre}${importe}`,
+    fecha: fijo.fechaInicio,
+    hora: null,
+    repeticion: 'meses',
+    cadaMeses: PASOS[fijo.frecuencia] ?? 1,
+    hasta: fijo.fechaFin ?? null,
+    avisos: fijo.avisos ?? [],
+  };
+}
+
 // Texto de la notificación
 export function textoAviso({ evento, fecha, minutos }, ahora) {
   const hoy = partesMadrid(new Date(ahora));
@@ -82,6 +111,10 @@ export function textoAviso({ evento, fecha, minutos }, ahora) {
   if (fecha === clave(hoy.a, hoy.m, hoy.d)) cuando = minutos === 0 ? 'Ahora' : 'Hoy';
   else if (fecha === clave(manana.a, manana.m, manana.d)) cuando = 'Mañana';
   else cuando = `El ${d} de ${MESES[m - 1]}${a !== hoy.a ? ` de ${a}` : ''}`;
+  if (evento.id.startsWith('fijo:')) {
+    const dia = cuando === 'Ahora' ? 'hoy' : cuando.charAt(0).toLowerCase() + cuando.slice(1);
+    return { titulo: evento.titulo, cuerpo: `Cargo previsto ${dia}`, etiqueta: `${evento.id}|${fecha}` };
+  }
   const hora = evento.hora ? `a las ${evento.hora}` : 'todo el día';
   return { titulo: evento.titulo, cuerpo: `${cuando} ${hora}`, etiqueta: `${evento.id}|${fecha}` };
 }

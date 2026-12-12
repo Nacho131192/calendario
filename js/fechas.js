@@ -56,6 +56,52 @@ export function ocurreEl(evento, fecha) {
   }
 }
 
+// ---------- Fijos ----------
+
+export const PASOS = { mensual: 1, bimestral: 2, trimestral: 3, anual: 12 };
+export const NOMBRES_FRECUENCIA = { mensual: 'Mensual', bimestral: 'Cada 2 meses', trimestral: 'Cada 3 meses', anual: 'Anual' };
+
+// Fecha del cargo número k (0 = el de fechaInicio), ajustando días 29-31 al fin de mes.
+function cargoNumero(fijo, k) {
+  const inicio = desdeClave(fijo.fechaInicio);
+  const meses = inicio.getMonth() + k * (PASOS[fijo.frecuencia] ?? 1);
+  const ultimo = new Date(inicio.getFullYear(), meses + 1, 0).getDate();
+  return new Date(inicio.getFullYear(), meses, Math.min(inicio.getDate(), ultimo));
+}
+
+// Fechas (AAAA-MM-DD) de los cargos entre dos fechas, ambas incluidas.
+export function ocurrenciasFijo(fijo, desde, hasta) {
+  if (!fijo.fechaInicio) return [];
+  const fin = fijo.fechaFin ? desdeClave(fijo.fechaFin) : null;
+  const inicio = desdeClave(fijo.fechaInicio);
+  const paso = PASOS[fijo.frecuencia] ?? 1;
+  const mesesHastaDesde = (desde.getFullYear() - inicio.getFullYear()) * 12 + desde.getMonth() - inicio.getMonth();
+  let k = Math.max(0, Math.floor(mesesHastaDesde / paso) - 1);
+  const salida = [];
+  for (; ; k++) {
+    const f = cargoNumero(fijo, k);
+    if (f > hasta || (fin && f > fin)) break;
+    if (f >= desde) salida.push(claveFecha(f));
+  }
+  return salida;
+}
+
+// Cuántos cargos quedan desde hoy (incluido) hasta la fecha de fin.
+export function cuotasRestantes(fijo, hoy) {
+  if (!fijo.fechaInicio || !fijo.fechaFin) return null;
+  return ocurrenciasFijo(fijo, hoy, desdeClave(fijo.fechaFin)).length;
+}
+
+// Fecha del último cargo si quedan `n` cargos contando desde `desde`.
+export function fechaFinPorCuotas(fijo, n, desde) {
+  if (!fijo.fechaInicio || !(n > 0)) return null;
+  const lejos = new Date(desde.getFullYear() + Math.ceil(n * (PASOS[fijo.frecuencia] ?? 1) / 12) + 1, 0, 1);
+  const cargos = ocurrenciasFijo({ ...fijo, fechaFin: null }, desde, lejos);
+  return cargos[n - 1] ?? null;
+}
+
+export const fijoCompleto = (fijo) => !!fijo.fechaInicio;
+
 // 1384.6 -> "1.384,60 €"
 export function euros(cantidad, { signo = false } = {}) {
   const negativo = cantidad < 0;

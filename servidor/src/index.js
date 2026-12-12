@@ -1,8 +1,8 @@
 // Servidor de la app: copia de los datos, sincronización y avisos push.
 import { enviarPush } from './push.js';
-import { avisosPendientes, textoAviso } from './avisos.js';
+import { avisosPendientes, textoAviso, eventoDeFijo } from './avisos.js';
 
-const TIPOS = new Set(['evento', 'movimiento', 'ajustes']);
+const TIPOS = new Set(['evento', 'movimiento', 'fijo', 'ajustes']);
 
 function cabecerasCors(peticion, env) {
   const origen = peticion.headers.get('Origin') ?? '';
@@ -90,8 +90,10 @@ async function avisarATodos(env, datos) {
 
 async function revisarAvisos(env) {
   const ahora = Date.now();
-  const { results } = await env.DB.prepare("SELECT datos FROM items WHERE tipo = 'evento' AND borrado = 0").all();
-  const eventos = results.map((r) => JSON.parse(r.datos));
+  const { results } = await env.DB.prepare("SELECT tipo, datos FROM items WHERE tipo IN ('evento', 'fijo') AND borrado = 0").all();
+  const eventos = results
+    .map((r) => (r.tipo === 'fijo' ? eventoDeFijo(JSON.parse(r.datos)) : JSON.parse(r.datos)))
+    .filter(Boolean);
   for (const aviso of avisosPendientes(eventos, ahora)) {
     // Se marca primero para no repetir el aviso aunque algo falle después.
     const nuevo = await env.DB.prepare('INSERT OR IGNORE INTO enviados (clave, enviado) VALUES (?1, ?2)')

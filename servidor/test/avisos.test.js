@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avisosPendientes, instanteMadrid, partesMadrid, textoAviso, ocurreEl } from '../src/avisos.js';
+import { avisosPendientes, instanteMadrid, partesMadrid, textoAviso, ocurreEl, eventoDeFijo } from '../src/avisos.js';
 
 const ev = (extra) => ({ id: 'e1', titulo: 'Revisión de la moto', fecha: '2026-12-12', hora: '10:00', repeticion: 'no', avisos: [60], ...extra });
 
@@ -50,4 +50,25 @@ test('texto de la notificación', () => {
   assert.deepEqual(textoAviso(p, ahora), { titulo: 'Revisión de la moto', cuerpo: 'Hoy a las 10:00', etiqueta: 'e1|2026-12-12' });
   const m = { evento: ev({ hora: '17:00' }), fecha: '2026-12-13', minutos: 1440 };
   assert.equal(textoAviso(m, ahora).cuerpo, 'Mañana a las 17:00');
+});
+
+test('los fijos avisan el día anterior a las 9:00 y respetan frecuencia y fin', () => {
+  const fijo = eventoDeFijo({ id: 'h', nombre: 'Hipoteca', importe: 612, fechaInicio: '2026-12-14', frecuencia: 'mensual', fechaFin: '2027-01-14', avisos: [1440] });
+  assert.equal(fijo.titulo, 'Hipoteca · 612,00 €');
+  assert.equal(avisosPendientes([fijo], instanteMadrid(2026, 12, 13, 9, 0)).length, 1);
+  assert.equal(avisosPendientes([fijo], instanteMadrid(2027, 1, 13, 9, 0)).length, 1);
+  assert.equal(avisosPendientes([fijo], instanteMadrid(2027, 2, 13, 9, 0)).length, 0);
+  const agua = eventoDeFijo({ id: 'a', nombre: 'Agua', importe: null, fechaInicio: '2026-12-20', frecuencia: 'bimestral', avisos: [0] });
+  assert.equal(avisosPendientes([agua], instanteMadrid(2027, 2, 20, 9, 0)).length, 1);
+  assert.equal(avisosPendientes([agua], instanteMadrid(2027, 1, 20, 9, 0)).length, 0);
+  assert.equal(eventoDeFijo({ id: 's', nombre: 'Seguro', fechaInicio: null }), null);
+  const fin = eventoDeFijo({ id: 'f', nombre: 'X', fechaInicio: '2026-01-31', frecuencia: 'mensual', avisos: [0] });
+  assert.equal(avisosPendientes([fin], instanteMadrid(2026, 2, 28, 9, 0)).length, 1);
+});
+
+test('texto del aviso de un fijo', () => {
+  const ahora = instanteMadrid(2026, 12, 13, 9, 0);
+  const fijo = eventoDeFijo({ id: 'h', nombre: 'Hipoteca', importe: 612, fechaInicio: '2026-12-14', frecuencia: 'mensual', avisos: [1440] });
+  const [p] = avisosPendientes([fijo], ahora);
+  assert.equal(textoAviso(p, ahora).cuerpo, 'Cargo previsto mañana');
 });

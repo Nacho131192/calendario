@@ -56,8 +56,12 @@ Piezas:
 - **Datos en el teléfono**: guardados en el navegador; la app funciona sin conexión.
 - **Servidor** (fase posterior): Cloudflare Worker + base de datos D1 para sincronizar y una tarea programada cada pocos minutos que envía las notificaciones push. Acceso protegido con una clave propia que solo conoce Nacho.
 
+## Pantallas elegidas en la maqueta
+- Calendario: «eventos escritos en el mes» (cada día muestra los títulos), más vista semanal por días.
+- Movimientos: fijos por confirmar arriba y lista por días debajo; los fijos se gestionan desde el botón «Fijos».
+
 ## Fases
-1. Esqueleto instalable con el estilo Salvia, pantalla «Hoy» y formularios de evento y movimiento, con datos guardados en el teléfono.
-2. Calendario (mensual y semanal), lista de movimientos y fijos.
-3. Resumen mensual con gráfico.
-4. Servidor en Cloudflare: sincronización y avisos push.
+1. Hecha. Esqueleto instalable con el estilo Salvia, pantalla «Hoy» y formularios de evento y movimiento.
+2. Hecha. Servidor en Cloudflare: sincronización y avisos push (adelantada a petición de Nacho).
+3. Hecha. Calendario mensual y semanal, movimientos, fijos (crear, editar, confirmar, «sin cargo este mes», cuotas restantes) y editar o borrar cualquier elemento.
+4. Resumen mensual con gráfico.

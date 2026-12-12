@@ -1,6 +1,6 @@
 // Funcionamiento sin conexión y avisos push.
 // Cambia VERSION cada vez que publiques cambios para que el teléfono los recoja.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `calendario-${VERSION}`;
 const ARCHIVOS = [
   './',
@@ -10,7 +10,13 @@ const ARCHIVOS = [
   'js/config.js',
   'js/datos.js',
   'js/fechas.js',
+  'js/fijos.js',
+  'js/formularios.js',
   'js/sync.js',
+  'js/ui.js',
+  'js/vistas/hoy.js',
+  'js/vistas/calendario.js',
+  'js/vistas/movimientos.js',
   'manifest.webmanifest',
   'iconos/icono.svg',
   'iconos/icono-180.png',
