@@ -123,6 +123,20 @@ export function pintar(vista) {
       <button class="boton-icono${sync.conectado() ? '' : ' punto-aviso'}" aria-label="Avisos y copia de seguridad" data-accion="avisos">${SVG.campana}</button>
     </header>
 
+    ${tarjetaDia('Hoy', hoy, deHoy, 'Nada apuntado para hoy.', hoy)}
+
+    <div class="rejilla-dias">
+      ${tarjetaDia(fechaCorta(manana), manana, deManana, 'Libre.', hoy)}
+      ${tarjetaDia(fechaCorta(pasado), pasado, dePasado, 'Libre.', hoy)}
+    </div>
+
+    ${semanaCompacta()}
+
+    <div class="acciones">
+      <button class="boton boton-blanco" data-accion="nuevo-evento">${SVG.mas}Nuevo evento</button>
+      <button class="boton boton-acento" data-accion="nuevo-movimiento">${SVG.mas}Nuevo movimiento</button>
+    </div>
+
     ${tarjetaCuenta()}
 
     <section class="saldo" aria-label="Saldo del periodo">
@@ -138,19 +152,5 @@ export function pintar(vista) {
       ${lineaPrevision()}
     </section>
 
-    ${avisos(periodo)}
-
-    <div class="acciones">
-      <button class="boton boton-blanco" data-accion="nuevo-evento">${SVG.mas}Nuevo evento</button>
-      <button class="boton boton-acento" data-accion="nuevo-movimiento">${SVG.mas}Nuevo movimiento</button>
-    </div>
-
-    ${tarjetaDia('Hoy', hoy, deHoy, 'Nada apuntado para hoy.', hoy)}
-
-    <div class="rejilla-dias">
-      ${tarjetaDia(fechaCorta(manana), manana, deManana, 'Libre.', hoy)}
-      ${tarjetaDia(fechaCorta(pasado), pasado, dePasado, 'Libre.', hoy)}
-    </div>
-
-    ${semanaCompacta()}`;
+    ${avisos(periodo)}`;
 }
