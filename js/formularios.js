@@ -13,6 +13,7 @@ const $ = (id) => document.getElementById(id);
 const hojas = {
   evento: $('hoja-evento'), movimiento: $('hoja-movimiento'), fijo: $('hoja-fijo'),
   confirmar: $('hoja-confirmar'), dia: $('hoja-dia'), fijos: $('hoja-fijos'), saldo: $('hoja-saldo'),
+  categoria: $('hoja-categoria'),
 };
 const forms = { evento: $('form-evento'), movimiento: $('form-movimiento'), fijo: $('form-fijo'), confirmar: $('form-confirmar'), saldo: $('form-saldo') };
 
@@ -359,6 +360,43 @@ function filaCargoHecho({ fijo, fecha }) {
 
 hojas.dia.querySelector('[data-nuevo-en-dia]').addEventListener('click', () => abrirEvento(null, hojas.dia.dataset.fecha));
 
+// ---------- Gastos de una categoría (desde el resumen) ----------
+
+let categoriaAbierta = null;
+
+export function abrirCategoria(id, periodo) {
+  categoriaAbierta = { id, periodo };
+  pintarCategoria();
+  hojas.categoria.showModal();
+}
+
+function pintarCategoria() {
+  const { id, periodo } = categoriaAbierta;
+  const cat = datos.categoria('gasto', id) ?? { nombre: 'Sin categoría' };
+  const gastos = dinero.movimientosDe(dinero.recalcular(periodo))
+    .filter((m) => m.tipo === 'gasto' && m.categoria === id)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.importe - a.importe);
+  const total = gastos.reduce((n, m) => n + m.importe, 0);
+  $('titulo-hoja-categoria').textContent = cat.nombre;
+  hojas.categoria.querySelector('[data-subtitulo]').textContent =
+    `${periodo.nombre} ${periodo.anio}${periodo.etiqueta ? ` · ${periodo.etiqueta}` : ''} · ${gastos.length} ${gastos.length === 1 ? 'gasto' : 'gastos'} · ${euros(total)}`;
+  const fila = (m) => {
+    const f = desdeClave(m.fecha);
+    return `
+      <button class="fila" data-editar-movimiento="${html(m.id)}">
+        <span class="fecha-mini"><strong>${f.getDate()}</strong>${['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][f.getMonth()]}</span>
+        <span class="fila-texto">
+          <span class="fila-titulo">${html(m.nota || cat.nombre)}</span>
+          <span class="fila-detalle">${m.fijoId ? 'Fijo' : 'Gasto'}</span>
+        </span>
+        <span class="fila-importe">${euros(-m.importe)}</span>
+      </button>`;
+  };
+  hojas.categoria.querySelector('[data-lista]').innerHTML = gastos.length
+    ? `<div class="tarjeta">${gastos.map(fila).join('')}</div>`
+    : '<p class="vacio">No hay gastos de esta categoría en este periodo.</p>';
+}
+
 // ---------- Lista de fijos ----------
 
 export function abrirFijos() {
@@ -440,6 +478,7 @@ Object.values(hojas).forEach((hoja) => {
 export function refrescarHojas() {
   if (hojas.dia.open) pintarDia();
   if (hojas.fijos.open) pintarFijos();
+  if (hojas.categoria.open) pintarCategoria();
 }
 
 export const hayFormularioAbierto = () => [hojas.evento, hojas.movimiento, hojas.fijo, hojas.confirmar, hojas.saldo].some((h) => h.open);

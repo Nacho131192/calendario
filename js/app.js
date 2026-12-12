@@ -48,6 +48,7 @@ document.addEventListener('click', (e) => {
   if (d.editarEvento) return hojas.abrirEvento(d.editarEvento);
   if (d.editarMovimiento) return hojas.abrirMovimiento(d.editarMovimiento);
   if (d.editarFijo) return hojas.abrirFijo(d.editarFijo);
+  if (d.verCategoria) return hojas.abrirCategoria(d.verCategoria, resumen.periodoVisto());
   if (d.nuevoDia) return hojas.abrirEvento(null, d.nuevoDia);
   if (d.dia) return hojas.abrirDia(d.dia);
   if (d.cal) {

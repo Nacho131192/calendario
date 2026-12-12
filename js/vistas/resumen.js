@@ -34,16 +34,16 @@ function tarjetaCategorias(actual, anterior, nombreAnterior) {
         const delta = !hayAnterior ? '' : Math.abs(d) < 0.005 ? 'igual' : `${d > 0 ? '+' : '−'}${sinEuro(Math.abs(d))}`;
         const claseDelta = !hayAnterior || Math.abs(d) < 0.005 ? '' : d > 0 ? 'sube' : 'baja';
         return `
-          <div class="categoria">
-            <div class="categoria-linea">
+          <button class="categoria" data-ver-categoria="${html(f.id)}" aria-label="Ver los gastos de ${html(f.cat.nombre)}: ${euros(f.ahora)}${hayAnterior ? `, el periodo anterior ${euros(f.antes)}` : ''}">
+            <span class="categoria-linea">
               <span>${html(f.cat.nombre)}</span>
-              <span><strong>${euros(f.ahora)}</strong>${delta ? ` <small class="${claseDelta}">${delta}</small>` : ''}</span>
-            </div>
-            <div class="barra" role="img" aria-label="${html(f.cat.nombre)}: ${euros(f.ahora)}${hayAnterior ? `, el mes anterior ${euros(f.antes)}` : ''}">
+              <span><strong>${euros(f.ahora)}</strong>${delta ? ` <small class="${claseDelta}">${delta}</small>` : ''}${SVG.derecha}</span>
+            </span>
+            <span class="barra" aria-hidden="true">
               <span class="barra-relleno" style="width:${(f.ahora / max) * 100}%;background:${f.cat.color}"></span>
               ${hayAnterior ? `<span class="barra-marca" style="left:calc(${(f.antes / max) * 100}% - 1px)"></span>` : ''}
-            </div>
-          </div>`;
+            </span>
+          </button>`;
       }).join('')}
     </section>`;
 }
@@ -128,3 +128,6 @@ export function accion(nombre) {
   estado.periodo = otro;
   return true;
 }
+
+// Periodo que se está viendo (para la lista de gastos de una categoría).
+export const periodoVisto = () => (estado.periodo ? dinero.recalcular(estado.periodo) : dinero.periodoActual());
