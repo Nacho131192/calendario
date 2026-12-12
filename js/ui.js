@@ -62,12 +62,12 @@ export function filaFijoPendiente(fijo, fecha, { conFecha = '' } = {}) {
 }
 
 let temporizador;
-export function avisar(texto) {
+export function avisar(texto, duracion = 2200) {
   const caja = document.getElementById('aviso-flotante');
   caja.textContent = texto;
   caja.classList.add('visible');
   clearTimeout(temporizador);
-  temporizador = setTimeout(() => caja.classList.remove('visible'), 2200);
+  temporizador = setTimeout(() => caja.classList.remove('visible'), duracion);
 }
 
 // Botón de borrar que pide una segunda pulsación.

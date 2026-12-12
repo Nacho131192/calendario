@@ -223,8 +223,30 @@
         <label class="campo">Clave de acceso
           <input type="password" name="clave" autocomplete="current-password" required></label>
         <button type="submit" class="boton boton-principal">Conectar</button>
+        <button type="button" class="enlace" id="boton-olvido">¿Olvidaste la clave?</button>
+      </form>
+      <form id="form-recuperar" class="fila-clave" hidden>
+        <p class="estado">Te enviaremos un código a tu correo. Con él podrás poner una clave nueva.</p>
+        <button type="button" class="boton boton-acento" id="boton-pedir-codigo">Enviar código a mi correo</button>
+        <label class="campo">Código del correo
+          <input name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 cifras"></label>
+        <label class="campo">Clave nueva (mínimo 10 caracteres)
+          <input type="password" name="nueva" autocomplete="new-password" minlength="10"></label>
+        <label class="campo">Repite la clave nueva
+          <input type="password" name="repetida" autocomplete="new-password" minlength="10"></label>
+        <button type="submit" class="boton boton-principal">Cambiar clave y conectar</button>
+        <button type="button" class="enlace" id="boton-volver-clave">Volver</button>
       </form>
       <button type="button" class="boton boton-blanco" id="boton-sincronizar">Sincronizar ahora</button>
+      <button type="button" class="enlace" id="boton-cambiar-clave">Cambiar la clave</button>
+      <form id="form-cambiar" class="fila-clave" hidden>
+        <label class="campo">Clave nueva (mínimo 10 caracteres)
+          <input type="password" name="nueva" autocomplete="new-password" minlength="10" required></label>
+        <label class="campo">Repite la clave nueva
+          <input type="password" name="repetida" autocomplete="new-password" minlength="10" required></label>
+        <button type="submit" class="boton boton-principal">Guardar clave nueva</button>
+        <p class="ayuda">Después tendrás que conectar tus otros dispositivos con la clave nueva.</p>
+      </form>
     </section>
 
     <section class="bloque">

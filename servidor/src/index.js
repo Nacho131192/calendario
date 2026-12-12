@@ -1,6 +1,7 @@
 // Servidor de la app: copia de los datos, sincronización y avisos push.
 import { enviarPush } from './push.js';
 import { avisosPendientes, textoAviso, eventoDeFijo } from './avisos.js';
+import { autorizar, pedirCodigo, confirmarCodigo, cambiarClave } from './seguridad.js';
 
 const TIPOS = new Set(['evento', 'movimiento', 'fijo', 'ajustes']);
 
@@ -19,21 +20,6 @@ function cabecerasCors(peticion, env) {
 const json = (datos, estado, cors) => new Response(JSON.stringify(datos), {
   status: estado, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors },
 });
-
-async function resumen(texto) {
-  return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto)));
-}
-
-// Compara la clave en tiempo constante.
-async function autorizado(peticion, env) {
-  const cabecera = peticion.headers.get('Authorization') ?? '';
-  const dada = cabecera.startsWith('Bearer ') ? cabecera.slice(7) : '';
-  if (!dada || !env.CLAVE_ACCESO) return false;
-  const [a, b] = await Promise.all([resumen(dada), resumen(env.CLAVE_ACCESO)]);
-  let diferencia = 0;
-  for (let i = 0; i < a.length; i++) diferencia |= a[i] ^ b[i];
-  return diferencia === 0;
-}
 
 function vapid(env) {
   return { publica: env.VAPID_PUBLICA, privadaJwk: JSON.parse(env.VAPID_PRIVADA), contacto: env.VAPID_CONTACTO };
@@ -107,15 +93,37 @@ async function revisarAvisos(env) {
 }
 
 export default {
-  async fetch(peticion, env) {
+  async fetch(peticion, env, ctx) {
     const cors = cabecerasCors(peticion, env);
     if (peticion.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const ruta = new URL(peticion.url).pathname;
 
     if (ruta === '/' && peticion.method === 'GET') return json({ ok: true, servicio: 'calendario' }, 200, cors);
-    if (!(await autorizado(peticion, env))) return json({ error: 'Clave incorrecta' }, 401, cors);
+
+    // Recuperación de la clave por correo (sin clave, con sus propios límites).
+    try {
+      if (ruta === '/recuperar/pedir' && peticion.method === 'POST') {
+        const r = await pedirCodigo(env);
+        return json(r, r.estado, cors);
+      }
+      if (ruta === '/recuperar/confirmar' && peticion.method === 'POST') {
+        const { codigo, nueva } = await peticion.json();
+        const r = await confirmarCodigo(env, codigo, nueva);
+        return json(r, r.estado, cors);
+      }
+    } catch (error) {
+      return json({ error: error.message }, 500, cors);
+    }
+
+    const acceso = await autorizar(peticion, env, ctx);
+    if (!acceso.ok) return json({ error: acceso.error }, acceso.estado, cors);
 
     try {
+      if (ruta === '/clave' && peticion.method === 'POST') {
+        const { nueva } = await peticion.json();
+        await cambiarClave(env, nueva);
+        return json({ ok: true }, 200, cors);
+      }
       if (ruta === '/estado' && peticion.method === 'GET') {
         const s = await env.DB.prepare('SELECT COUNT(*) AS n FROM suscripciones').first();
         return json({ ok: true, vapidPublica: env.VAPID_PUBLICA, dispositivosConAvisos: s.n }, 200, cors);

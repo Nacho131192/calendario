@@ -31,6 +31,23 @@ export async function conectar(nuevaClave) {
   return sincronizar();
 }
 
+// ---------- Clave ----------
+
+export async function pedirCodigo() {
+  return peticion('/recuperar/pedir', { metodo: 'POST', claveUsar: '' });
+}
+
+// Cambia la clave con el código del correo y conecta este dispositivo con la nueva.
+export async function recuperarClave(codigo, nueva) {
+  await peticion('/recuperar/confirmar', { metodo: 'POST', cuerpo: { codigo, nueva }, claveUsar: '' });
+  return conectar(nueva);
+}
+
+export async function cambiarClave(nueva) {
+  await peticion('/clave', { metodo: 'POST', cuerpo: { nueva } });
+  localStorage.setItem(CLAVE_ACCESO, nueva);
+}
+
 export function desconectar() {
   localStorage.removeItem(CLAVE_ACCESO);
 }
@@ -46,6 +63,11 @@ export function sincronizar() {
       datos.aplicarServidor(respuesta, enviados);
       localStorage.setItem(ULTIMA, String(Date.now()));
       return true;
+    } catch (error) {
+      // La clave guardada ya no vale (se cambió en otro dispositivo): se olvida
+      // para no seguir sumando intentos fallidos. La campana mostrará el punto.
+      if (error.estado === 401) desconectar();
+      throw error;
     } finally {
       enCurso = null;
     }

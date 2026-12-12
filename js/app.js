@@ -78,10 +78,20 @@ const estadoAvisos = document.getElementById('estado-avisos');
 
 const horaCorta = (ms) => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(ms);
 
+const formRecuperar = document.getElementById('form-recuperar');
+const formCambiar = document.getElementById('form-cambiar');
+const botonCambiarClave = document.getElementById('boton-cambiar-clave');
+let recuperando = false;
+let cambiando = false;
+
 async function pintarAjustes() {
   const con = sync.conectado();
-  formClave.hidden = con;
+  if (con) recuperando = false;
+  formClave.hidden = con || recuperando;
+  formRecuperar.hidden = con || !recuperando;
   botonSincronizar.hidden = !con;
+  botonCambiarClave.hidden = !con || cambiando;
+  formCambiar.hidden = !con || !cambiando;
   const ultima = sync.ultimaSync();
   estadoCopia.innerHTML = con
     ? `<strong>Conectado.</strong> Tus datos se guardan también en tu servidor.${ultima ? ` Última copia: ${horaCorta(ultima)}.` : ''}${datos.hayPendientes() ? ' Hay cambios pendientes de subir.' : ''}`
@@ -108,6 +118,10 @@ async function pintarAjustes() {
 
 function abrirAjustes() {
   formClave.reset();
+  formRecuperar.reset();
+  formCambiar.reset();
+  recuperando = false;
+  cambiando = false;
   pintarAjustes();
   hojaAjustes.showModal();
 }
@@ -121,7 +135,7 @@ async function conAviso(boton, tarea, exito) {
     await tarea();
     if (exito) avisar(exito);
   } catch (error) {
-    avisar(error.estado === 401 ? 'Clave incorrecta' : error.message || 'Sin conexión con el servidor');
+    avisar(error.estado === 401 ? 'Clave incorrecta' : error.message || 'Sin conexión con el servidor', 4000);
   } finally {
     boton.disabled = false;
     pintarAjustes();
@@ -134,6 +148,38 @@ formClave.addEventListener('submit', (e) => {
   const valor = formClave.clave.value.trim();
   conAviso(formClave.querySelector('button'), () => sync.conectar(valor), 'Conectado');
 });
+// Recuperar y cambiar la clave
+const igualesONo = (form) => {
+  if (form.nueva.value !== form.repetida.value) {
+    form.repetida.setCustomValidity('Las dos claves no coinciden');
+    form.repetida.reportValidity();
+    form.repetida.addEventListener('input', () => form.repetida.setCustomValidity(''), { once: true });
+    return false;
+  }
+  return true;
+};
+document.getElementById('boton-olvido').addEventListener('click', () => { recuperando = true; pintarAjustes(); });
+document.getElementById('boton-volver-clave').addEventListener('click', () => { recuperando = false; pintarAjustes(); });
+const botonPedir = document.getElementById('boton-pedir-codigo');
+botonPedir.addEventListener('click', () => conAviso(botonPedir, () => sync.pedirCodigo(), 'Código enviado a tu correo'));
+formRecuperar.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!formRecuperar.codigo.value.trim()) { avisar('Escribe el código del correo'); return; }
+  if (!igualesONo(formRecuperar)) return;
+  conAviso(formRecuperar.querySelector('[type=submit]'),
+    () => sync.recuperarClave(formRecuperar.codigo.value.trim(), formRecuperar.nueva.value), 'Clave cambiada');
+});
+botonCambiarClave.addEventListener('click', () => { cambiando = true; pintarAjustes(); });
+formCambiar.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!igualesONo(formCambiar)) return;
+  conAviso(formCambiar.querySelector('[type=submit]'), async () => {
+    await sync.cambiarClave(formCambiar.nueva.value);
+    cambiando = false;
+    formCambiar.reset();
+  }, 'Clave cambiada');
+});
+
 botonSincronizar.addEventListener('click', () => conAviso(botonSincronizar, () => sync.sincronizar(), 'Sincronizado'));
 botonActivar.addEventListener('click', () => conAviso(botonActivar, () => sync.activarAvisos(), 'Avisos activados'));
 botonPrueba.addEventListener('click', () => conAviso(botonPrueba, () => sync.avisoDePrueba(), 'Aviso de prueba enviado'));

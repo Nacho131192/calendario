@@ -19,3 +19,20 @@ CREATE TABLE IF NOT EXISTS enviados (
   clave TEXT PRIMARY KEY,
   enviado INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS config (
+  clave TEXT PRIMARY KEY,
+  valor TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS fallos (
+  ip TEXT NOT NULL,
+  momento INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS fallos_ip ON fallos (ip, momento);
+CREATE INDEX IF NOT EXISTS fallos_momento ON fallos (momento);
+
+CREATE TABLE IF NOT EXISTS solicitudes (
+  tipo TEXT NOT NULL,
+  momento INTEGER NOT NULL
+);

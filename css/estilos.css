@@ -332,3 +332,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .evolucion { padding-bottom: 14px; }
 .ahorro-seis { margin: 32px 0 0; font-size: 13px; color: var(--tinta-suave); }
 .ahorro-seis strong { color: var(--tinta); }
+
+/* Enlaces de texto en ajustes */
+.enlace { border: none; background: none; padding: 8px 0; min-height: 40px; font-size: 14px; font-weight: 700; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; align-self: center; }
+.aviso-flotante { white-space: normal; text-align: center; max-width: calc(100vw - 40px); }
+.bloque form { padding: 0; }
