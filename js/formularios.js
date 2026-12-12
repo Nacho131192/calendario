@@ -155,7 +155,7 @@ function prepararRapido() {
   for (const m of recientes(tipo)) cuenta[m.categoria] = (cuenta[m.categoria] ?? 0) + 1;
   const top = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([id]) => datos.categoria(tipo, id)).filter(Boolean);
   const caja = f.querySelector('[data-rapidas]');
-  caja.innerHTML = top.map((c) => `<button type="button" class="chip-rapido${c.id === f.categoria.value && categoriaElegida ? ' activo' : ''}" data-rapida="${html(c.id)}">${html(c.nombre)}</button>`).join('');
+  caja.innerHTML = top.map((c) => `<button type="button" class="chip-rapido${c.id === f.categoria.value ? ' activo' : ''}" data-rapida="${html(c.id)}">${html(c.nombre)}</button>`).join('');
   caja.hidden = !top.length;
 }
 
