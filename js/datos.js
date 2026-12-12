@@ -20,6 +20,8 @@ const ICONOS = {
   llave: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>',
   rayo: '<path d="M13 3 5 13h6l-1 8 8-10h-6z"/>',
   estrella: '<path d="m12 4 2.4 5 5.6.6-4.2 3.8 1.2 5.6L12 16.3 7 19l1.2-5.6L4 9.6 9.6 9z"/>',
+  pesa: '<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',
+  regalo: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-3.5-5-1.2C7 9 9.5 9 12 9zm0 0c1.5-3 5-3.5 5-1.2C17 9 14.5 9 12 9z"/>',
   hucha: '<path d="M4 11a7 6 0 0 1 13-3h2v3l2 1v3h-2a7 6 0 0 1-3 3v2h-3v-1.5a8 8 0 0 1-3 0V20H7v-2.5A6 6 0 0 1 4 11z"/><circle cx="15" cy="11" r="0.6"/>',
 };
 
@@ -38,6 +40,8 @@ const CATEGORIAS_INICIALES = {
     { id: 'transporte', nombre: 'Transporte', fondo: '#E3ECF4', color: '#2C4A66', icono: 'autobus' },
     { id: 'vehiculos', nombre: 'Vehículos', fondo: '#E3ECF4', color: '#2C4A66', icono: 'surtidor' },
     { id: 'ocio', nombre: 'Ocio', fondo: '#F6E6EE', color: '#7A3558', icono: 'cubiertos' },
+    { id: 'gimnasio', nombre: 'Gimnasio', fondo: '#DDF0EF', color: '#1F5E5B', icono: 'pesa' },
+    { id: 'caprichos', nombre: 'Caprichos', fondo: '#F9E3EA', color: '#8A2E4E', icono: 'regalo' },
     { id: 'suscripciones', nombre: 'Suscripciones', fondo: '#ECE6F6', color: '#4F3A7A', icono: 'repetir' },
     { id: 'seguros', nombre: 'Seguros', fondo: '#EEF0EA', color: '#3D4B42', icono: 'escudo' },
     { id: 'prestamos', nombre: 'Préstamos', fondo: '#FBE3D0', color: '#6E3A12', icono: 'llave' },
@@ -83,6 +87,13 @@ function migrar(datos) {
       base[lista] = (base[lista] ?? []).map((x) => ({ actualizado: ahora, borrado: false, ...x }));
       for (const x of base[lista]) base.sync.pendientes[x.id] = x.actualizado;
     }
+  }
+  for (const tipo of Object.keys(CATEGORIAS_INICIALES)) {
+    const actuales = base.categorias[tipo] ?? [];
+    CATEGORIAS_INICIALES[tipo].forEach((c, i) => {
+      if (!actuales.some((x) => x.id === c.id)) actuales.splice(Math.min(i, actuales.length), 0, structuredClone(c));
+    });
+    base.categorias[tipo] = actuales;
   }
   if (base.version < 3) {
     // Las categorías de gasto e ingreso ganan icono y color.

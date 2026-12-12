@@ -2,7 +2,7 @@
 import { partesMadrid } from './avisos.js';
 
 const CATEGORIAS = {
-  vivienda: 'Vivienda', comida: 'Comida', transporte: 'Transporte', vehiculos: 'Vehículos', ocio: 'Ocio',
+  vivienda: 'Vivienda', comida: 'Comida', transporte: 'Transporte', vehiculos: 'Vehículos', ocio: 'Ocio', gimnasio: 'Gimnasio', caprichos: 'Caprichos',
   suscripciones: 'Suscripciones', seguros: 'Seguros', prestamos: 'Préstamos', suministros: 'Suministros', extra: 'Extra',
 };
 
