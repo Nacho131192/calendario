@@ -420,3 +420,17 @@ html, body { touch-action: manipulation; }
 /* ---------- Buscar ---------- */
 .hoja-alta { min-height: 70dvh; }
 .hoja-contenido input[type="search"] { -webkit-appearance: none; }
+
+/* Tirar hacia abajo para recargar */
+html { overscroll-behavior-y: none; }
+.recarga {
+  position: fixed; top: calc(env(safe-area-inset-top) - 40px); left: 50%; z-index: 30;
+  width: 40px; height: 40px; border-radius: 20px; background: var(--superficie); color: var(--tinta-suave);
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(30, 51, 40, 0.18);
+  transform: translate(-50%, 0); opacity: 0; transition: opacity 0.15s; pointer-events: none;
+}
+.recarga svg { width: 20px; height: 20px; stroke-width: 2.2; }
+.recarga.visible { opacity: 1; }
+.recarga.listo { color: var(--tinta); background: var(--acento); }
+.recarga.cargando svg { animation: girar 0.8s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }

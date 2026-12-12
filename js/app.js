@@ -39,6 +39,46 @@ function navegar() {
 
 window.addEventListener('hashchange', navegar);
 
+// ---------- Tirar hacia abajo para recargar ----------
+// Arriba del todo, arrastrar hacia abajo y soltar: sincroniza, busca actualizaciones y recarga.
+
+const indicador = document.getElementById('recarga');
+const UMBRAL_RECARGA = 70;
+let tiron = null;
+
+document.addEventListener('touchstart', (e) => {
+  if (window.scrollY > 0 || e.touches.length !== 1 || document.querySelector('dialog[open]') || indicador.classList.contains('cargando')) { tiron = null; return; }
+  tiron = { x: e.touches[0].clientX, y: e.touches[0].clientY, d: 0 };
+}, { passive: true });
+
+document.addEventListener('touchmove', (e) => {
+  if (!tiron) return;
+  const dy = e.touches[0].clientY - tiron.y;
+  const dx = e.touches[0].clientX - tiron.x;
+  if (dy <= 0 || Math.abs(dx) > dy) { tiron.d = 0; indicador.style.transform = ''; indicador.classList.remove('visible'); return; }
+  tiron.d = Math.min(dy * 0.5, 110);
+  indicador.classList.add('visible');
+  indicador.classList.toggle('listo', tiron.d >= UMBRAL_RECARGA);
+  indicador.style.transform = `translate(-50%, ${tiron.d}px) rotate(${tiron.d * 3}deg)`;
+}, { passive: true });
+
+document.addEventListener('touchend', async () => {
+  if (!tiron) return;
+  const listo = tiron.d >= UMBRAL_RECARGA;
+  tiron = null;
+  if (!listo) { indicador.style.transform = ''; indicador.classList.remove('visible', 'listo'); return; }
+  indicador.classList.add('cargando');
+  indicador.style.transform = `translate(-50%, ${UMBRAL_RECARGA}px)`;
+  const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+  try {
+    await Promise.race([sync.sincronizar().catch(() => {}), esperar(5000)]);
+    const registro = await navigator.serviceWorker?.getRegistration();
+    await Promise.race([registro?.update().catch(() => {}), esperar(3000)]);
+  } finally {
+    location.reload();
+  }
+});
+
 // ---------- Deslizar en el calendario ----------
 // Hacia la izquierda: mes (o semana) siguiente. Hacia la derecha: anterior.
 
