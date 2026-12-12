@@ -1,6 +1,7 @@
 // Servidor de la app: copia de los datos, sincronización y avisos push.
 import { enviarPush } from './push.js';
 import { avisosPendientes, textoAviso, eventoDeFijo } from './avisos.js';
+import { tocaResumen, resumenSemanal } from './semanal.js';
 import { autorizar, pedirCodigo, confirmarCodigo, cambiarClave } from './seguridad.js';
 
 const TIPOS = new Set(['evento', 'movimiento', 'fijo', 'ajustes']);
@@ -86,6 +87,16 @@ async function revisarAvisos(env) {
       .bind(aviso.clave, ahora).run();
     if (nuevo.meta.changes === 0) continue;
     await avisarATodos(env, textoAviso(aviso, ahora));
+  }
+  // Resumen semanal del domingo por la noche (una sola vez).
+  const domingo = tocaResumen(ahora);
+  if (domingo) {
+    const nuevo = await env.DB.prepare('INSERT OR IGNORE INTO enviados (clave, enviado) VALUES (?1, ?2)')
+      .bind(`semanal|${domingo}`, ahora).run();
+    if (nuevo.meta.changes > 0) {
+      const movs = await env.DB.prepare("SELECT datos FROM items WHERE tipo = 'movimiento' AND borrado = 0").all();
+      await avisarATodos(env, resumenSemanal(movs.results.map((r) => JSON.parse(r.datos)), domingo));
+    }
   }
   if (new Date(ahora).getUTCMinutes() === 0) {
     await env.DB.prepare('DELETE FROM enviados WHERE enviado < ?1').bind(ahora - 30 * 86400000).run();

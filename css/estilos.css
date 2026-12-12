@@ -378,3 +378,45 @@ html, body { touch-action: manipulation; }
 .semana-compacta-cabecera a { font-size: 13px; font-weight: 700; color: var(--tinta-suave); text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
 .semana-compacta .celda { min-height: 84px; }
 .semana-compacta .dias-semana .hoy { color: var(--tinta); }
+
+/* ---------- Previsión ---------- */
+.prevision { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--bosque-claro); }
+.prevision-linea { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13px; color: var(--crema-suave); }
+.prevision-linea strong { font-family: var(--serif); font-size: 22px; font-weight: 600; color: var(--crema); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.prevision-linea strong.negativo { color: #F4B9A0; }
+.prevision p { margin: 4px 0 0; font-size: 12px; line-height: 1.4; color: var(--crema-suave); }
+
+/* ---------- Carteles (límites, fijos sin completar) ---------- */
+.cartel {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left;
+  border: none; border-radius: 18px; padding: 12px 16px; background: #FBE3D0; color: #6E3A12; font-size: 13px;
+}
+.cartel strong { font-size: 14px; color: #4E2709; }
+.cartel-fuerte { background: #A2502A; color: #FBE3D0; }
+.cartel-fuerte strong { color: #FFFFFF; }
+.cartel-neutro { background: var(--superficie); color: var(--tinta-suave); }
+.cartel-neutro strong { color: var(--tinta); }
+.cartel-botones { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.cartel-botones .enlace { padding: 0; min-height: 34px; font-size: 13px; }
+
+/* ---------- Límites ---------- */
+.leyendas { display: inline-flex; align-items: center; gap: 12px; }
+.enlace-pequeno { font-size: 12px; padding: 0; min-height: 32px; text-transform: none; }
+.barra-limite { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--acento); border-radius: 2px; box-shadow: 0 0 0 1px #FFFFFF; }
+.lista-limites { padding: 4px 16px; }
+.fila-limite { cursor: default; }
+.importe-limite { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--tinta-suave); }
+.importe-limite input {
+  width: 96px; min-height: 40px; border-radius: 12px; border: 1.5px solid transparent; background: var(--fondo);
+  font-size: 16px; font-weight: 600; text-align: right; padding: 0 10px; color: var(--tinta);
+}
+.importe-limite input:focus { outline: none; border-color: var(--bosque); }
+
+/* ---------- Apuntar rápido ---------- */
+.chips-categorias { margin-top: -4px; }
+.chip-rapido { border: none; min-height: 36px; padding: 0 14px; border-radius: 18px; background: var(--superficie); color: var(--tinta); font-size: 13px; font-weight: 700; }
+.chip-rapido.activo { background: var(--bosque); color: var(--crema); }
+
+/* ---------- Buscar ---------- */
+.hoja-alta { min-height: 70dvh; }
+.hoja-contenido input[type="search"] { -webkit-appearance: none; }

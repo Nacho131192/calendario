@@ -4,6 +4,7 @@ import * as hoy from './vistas/hoy.js';
 import * as calendario from './vistas/calendario.js';
 import * as movimientos from './vistas/movimientos.js';
 import * as resumen from './vistas/resumen.js';
+import * as dinero from './dinero.js';
 import * as hojas from './formularios.js';
 import { avisar } from './ui.js';
 
@@ -77,7 +78,7 @@ document.addEventListener('click', (e) => {
   if (d.editarEvento) return hojas.abrirEvento(d.editarEvento);
   if (d.editarMovimiento) return hojas.abrirMovimiento(d.editarMovimiento);
   if (d.editarFijo) return hojas.abrirFijo(d.editarFijo);
-  if (d.verCategoria) return hojas.abrirCategoria(d.verCategoria, resumen.periodoVisto());
+  if (d.verCategoria) return hojas.abrirCategoria(d.verCategoria, seccionActual() === 'resumen' ? resumen.periodoVisto() : dinero.periodoActual());
   if (d.nuevoDia) return hojas.abrirEvento(null, d.nuevoDia);
   if (d.dia) return hojas.abrirDia(d.dia);
   if (d.cal) {
@@ -92,6 +93,11 @@ document.addEventListener('click', (e) => {
     case 'nuevo-movimiento': return hojas.abrirMovimiento();
     case 'fijos': return hojas.abrirFijos();
     case 'saldo': return hojas.abrirSaldo();
+    case 'limites': return hojas.abrirLimites();
+    case 'buscar': return hojas.abrirBuscador();
+    case 'posponer-fijos':
+      localStorage.setItem('calendario.fijosPospuestos', String(Date.now() + 7 * 86400000));
+      return refrescar();
     case 'avisos': return abrirAjustes();
     default:
   }

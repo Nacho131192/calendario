@@ -71,3 +71,11 @@ El saldo de «Hoy», Movimientos y Resumen no usan meses de calendario: cada ing
 
 ## Total en la cuenta
 Encima del recuadro del periodo, «En tu cuenta» muestra el dinero total: el saldo que Nacho indica de su banco más los ingresos y menos los gastos apuntados después (sin contar los de fecha futura). «Ajustar» vuelve a cuadrarlo con el banco. Se sincroniza como elemento de ajustes.
+
+## Añadidos tras el uso diario
+- **Previsión hasta la próxima nómina** en Hoy: lo que quedará si no se gasta nada más, descontando los fijos pendientes hasta el día del cobro.
+- **Apuntar más rápido**: la nota se autocompleta con las ya usadas y pone su categoría; botones con las 4 categorías más usadas en 90 días; el cursor empieza en el importe.
+- **Límites por categoría** orientativos y por periodo (Resumen → Límites): marca en la barra, cartel en Hoy desde el 80 % y aviso al guardar el gasto que cruza el 80 % o el 100 %.
+- **Buscador** de movimientos de cualquier fecha (por nota, categoría o importe, sin importar acentos).
+- **Cartel de fijos sin completar** en Hoy, con «Recordar en una semana».
+- **Resumen semanal** por notificación el domingo a las 21:00.

@@ -55,6 +55,7 @@ export function pintar(vista) {
         </div>
       </div>
       <div class="grupo-botones">
+        <button class="boton-icono" data-accion="buscar" aria-label="Buscar movimientos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
         <button class="boton-chip" data-accion="fijos">Fijos</button>
         <button class="boton-icono boton-acento-redondo" data-accion="nuevo-movimiento" aria-label="Nuevo movimiento">${SVG.mas}</button>
       </div>

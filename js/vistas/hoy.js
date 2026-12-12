@@ -27,6 +27,52 @@ function tarjetaDia(titulo, fecha, cargos, vacioTexto, hoy) {
     </section>`;
 }
 
+// Previsión hasta la próxima nómina, al pie del recuadro del periodo.
+function lineaPrevision() {
+  const p = dinero.prevision();
+  const dia = `${p.fecha.getDate()} ${CORTOS[p.fecha.getMonth()]}`;
+  const descuento = p.gastos.reduce((n, c) => n + c.fijo.importe, 0);
+  const partes = [];
+  if (p.gastos.length) partes.push(`descontando ${p.gastos.length} ${p.gastos.length === 1 ? 'fijo' : 'fijos'} (${euros(descuento)})`);
+  if (p.sinImporte.length) partes.push(`sin contar ${p.sinImporte.map((c) => c.fijo.nombre.toLowerCase()).join(', ')}, que aún no tiene${p.sinImporte.length === 1 ? '' : 'n'} importe`);
+  return `
+    <div class="prevision">
+      <div class="prevision-linea">
+        <span>Previsión al cobrar el ${dia}</span>
+        <strong class="${p.importe < 0 ? 'negativo' : ''}">${euros(p.importe)}</strong>
+      </div>
+      <p>${p.base === 'cuenta' ? 'Lo que tendrás en la cuenta' : 'Lo que te quedará de este periodo'} si no gastas nada más${partes.length ? `, ${partes.join(' y ')}` : ''}.</p>
+    </div>`;
+}
+
+// Avisos de límites (desde el 80 %) y de fijos sin completar.
+function avisos(periodo) {
+  const salida = [];
+  for (const l of dinero.estadoLimites(periodo)) {
+    if (l.porcentaje < dinero.UMBRAL_AVISO) continue;
+    const pasado = l.porcentaje >= 100;
+    salida.push(`
+      <button class="cartel${pasado ? ' cartel-fuerte' : ''}" data-ver-categoria="${l.id}">
+        <strong>${pasado ? `Has llegado al límite de ${l.nombre.toLowerCase()}` : `Cerca del límite de ${l.nombre.toLowerCase()}`}</strong>
+        <span>${euros(l.gastado)} de ${euros(l.limite)} · ${l.porcentaje} %</span>
+      </button>`);
+  }
+  const incompletos = datos.fijos().filter((f) => !f.fechaInicio);
+  const pospuesto = Number(localStorage.getItem('calendario.fijosPospuestos')) || 0;
+  if (incompletos.length && Date.now() > pospuesto) {
+    salida.push(`
+      <div class="cartel cartel-neutro">
+        <strong>${incompletos.length === 1 ? 'Tienes 1 fijo sin completar' : `Tienes ${incompletos.length} fijos sin completar`}</strong>
+        <span>${incompletos.map((f) => f.nombre).join(', ')}. Sin fecha no aparecen en el calendario ni te avisan.</span>
+        <span class="cartel-botones">
+          <button class="boton-pequeno" data-accion="fijos">Completar</button>
+          <button class="enlace" data-accion="posponer-fijos">Recordar en una semana</button>
+        </span>
+      </div>`);
+  }
+  return salida.join('');
+}
+
 const CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 function tarjetaCuenta() {
@@ -89,7 +135,10 @@ export function pintar(vista) {
         <div><small>Ingresos</small><strong>${euros(ingresos, { signo: true })}</strong></div>
         <div><small>Gastos</small><strong>${euros(-gastos)}</strong></div>
       </div>
+      ${lineaPrevision()}
     </section>
+
+    ${avisos(periodo)}
 
     <div class="acciones">
       <button class="boton boton-blanco" data-accion="nuevo-evento">${SVG.mas}Nuevo evento</button>

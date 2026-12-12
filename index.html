@@ -98,13 +98,15 @@
     </div>
     <label class="campo importe">Importe
       <span class="importe-caja"><input name="importe" required inputmode="decimal" autocomplete="off" placeholder="0,00"><span>€</span></span></label>
+    <label class="campo">Nota <input name="nota" maxlength="200" autocomplete="off" list="notas-previas" placeholder="¿Qué ha sido exactamente?"></label>
+    <datalist id="notas-previas"></datalist>
+    <div class="chips chips-categorias" data-rapidas aria-label="Categorías más usadas"></div>
     <div class="fila-campos">
       <label class="campo">Fecha <input type="date" name="fecha" required></label>
       <label class="campo">Categoría <select name="categoria"></select></label>
     </div>
     <label class="interruptor" data-paga-extra hidden><input type="checkbox" name="pagaExtra"> Es paga extra</label>
     <p class="ayuda" data-ayuda-nomina hidden>Cada nómina empieza un periodo nuevo de tus cuentas. Una paga extra suma al periodo actual sin empezar otro.</p>
-    <label class="campo">Nota <input name="nota" maxlength="200" autocomplete="off" placeholder="¿Qué ha sido exactamente?"></label>
     <p class="nota-hoja" data-nota-fijo hidden></p>
     <button type="submit" class="boton boton-principal">Guardar movimiento</button>
     <button type="button" class="boton boton-borrar" data-borrar data-solo-edicion>Borrar movimiento</button>
@@ -207,6 +209,35 @@
       <button type="button" class="boton-icono" data-cerrar aria-label="Cerrar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </header>
+    <div data-lista></div>
+  </div>
+</dialog>
+
+<!-- Límites por categoría -->
+<dialog id="hoja-limites" class="hoja" aria-labelledby="titulo-hoja-limites">
+  <form method="dialog" id="form-limites">
+    <header class="hoja-cabecera">
+      <h2 id="titulo-hoja-limites">Límites de gasto</h2>
+      <button type="button" class="boton-icono" data-cerrar aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    <p class="ayuda">Son orientativos, por periodo (de nómina a nómina). No te impiden apuntar nada: solo te avisan al llegar al 80 % y al 100 %. Déjalo vacío si no quieres límite.</p>
+    <div class="tarjeta lista-limites" data-lista></div>
+    <button type="submit" class="boton boton-principal">Guardar límites</button>
+  </form>
+</dialog>
+
+<!-- Buscar movimientos -->
+<dialog id="hoja-buscar" class="hoja hoja-alta" aria-labelledby="titulo-hoja-buscar">
+  <div class="hoja-contenido">
+    <header class="hoja-cabecera">
+      <h2 id="titulo-hoja-buscar">Buscar</h2>
+      <button type="button" class="boton-icono" data-cerrar aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    <label class="campo">Busca por nota, categoría o importe
+      <input type="search" name="texto" autocomplete="off" placeholder="ITV, Mercadona, 45,90…" enterkeyhint="search"></label>
+    <p class="ayuda" data-resumen></p>
     <div data-lista></div>
   </div>
 </dialog>

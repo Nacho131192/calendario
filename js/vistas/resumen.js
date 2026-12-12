@@ -12,22 +12,31 @@ const totales = (p) => dinero.totales(p);
 const sinEuro = (n) => euros(n).replace(' €', '');
 
 function tarjetaCategorias(actual, anterior, nombreAnterior) {
-  const ids = new Set([...Object.keys(actual.porCategoria), ...Object.keys(anterior.porCategoria)]);
-  if (!ids.size) return '<section class="tarjeta"><p class="vacio">Aún no hay gastos en este periodo.</p></section>';
+  const limites = dinero.limites();
+  const ids = new Set([...Object.keys(actual.porCategoria), ...Object.keys(anterior.porCategoria), ...Object.keys(limites)]);
+  if (!ids.size) {
+    return `<section class="tarjeta categorias">
+      <div class="categorias-cabecera"><span>Por categoría</span><button class="enlace enlace-pequeno" data-accion="limites">Límites</button></div>
+      <p class="vacio">Aún no hay gastos en este periodo.</p></section>`;
+  }
   const filas = [...ids].map((id) => ({
     id,
     cat: datos.categoria('gasto', id) ?? { nombre: 'Sin categoría', color: '#3D4B42' },
     ahora: actual.porCategoria[id] ?? 0,
     antes: anterior.porCategoria[id] ?? 0,
+    limite: limites[id] ?? null,
   })).sort((a, b) => b.ahora - a.ahora || b.antes - a.antes);
-  const max = Math.max(...filas.map((f) => Math.max(f.ahora, f.antes)));
+  const max = Math.max(1, ...filas.map((f) => Math.max(f.ahora, f.antes, f.limite ?? 0)));
   const hayAnterior = filas.some((f) => f.antes > 0);
 
   return `
     <section class="tarjeta categorias">
       <div class="categorias-cabecera">
         <span>Por categoría</span>
-        ${hayAnterior ? `<span class="leyenda-marca"><i></i>${nombreAnterior.toLowerCase()}</span>` : ''}
+        <span class="leyendas">
+          ${hayAnterior ? `<span class="leyenda-marca"><i></i>${nombreAnterior.toLowerCase()}</span>` : ''}
+          <button class="enlace enlace-pequeno" data-accion="limites">Límites</button>
+        </span>
       </div>
       ${filas.map((f) => {
         const d = f.ahora - f.antes;
@@ -37,11 +46,12 @@ function tarjetaCategorias(actual, anterior, nombreAnterior) {
           <button class="categoria" data-ver-categoria="${html(f.id)}" aria-label="Ver los gastos de ${html(f.cat.nombre)}: ${euros(f.ahora)}${hayAnterior ? `, el periodo anterior ${euros(f.antes)}` : ''}">
             <span class="categoria-linea">
               <span>${html(f.cat.nombre)}</span>
-              <span><strong>${euros(f.ahora)}</strong>${delta ? ` <small class="${claseDelta}">${delta}</small>` : ''}${SVG.derecha}</span>
+              <span><strong>${euros(f.ahora)}</strong>${f.limite ? ` <small class="${f.ahora >= f.limite ? 'sube' : ''}">de ${sinEuro(f.limite)}</small>` : ''}${delta ? ` <small class="${claseDelta}">${delta}</small>` : ''}${SVG.derecha}</span>
             </span>
             <span class="barra" aria-hidden="true">
               <span class="barra-relleno" style="width:${(f.ahora / max) * 100}%;background:${f.cat.color}"></span>
               ${hayAnterior ? `<span class="barra-marca" style="left:calc(${(f.antes / max) * 100}% - 1px)"></span>` : ''}
+              ${f.limite ? `<span class="barra-limite" style="left:calc(${(f.limite / max) * 100}% - 1px)"></span>` : ''}
             </span>
           </button>`;
       }).join('')}
