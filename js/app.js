@@ -38,9 +38,38 @@ function navegar() {
 
 window.addEventListener('hashchange', navegar);
 
+// ---------- Deslizar en el calendario ----------
+// Hacia la izquierda: mes (o semana) siguiente. Hacia la derecha: anterior.
+
+let toque = null;
+let finDeslizamiento = 0;
+vista.addEventListener('touchstart', (e) => {
+  if (seccionActual() !== 'calendario' || e.touches.length !== 1) { toque = null; return; }
+  toque = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+}, { passive: true });
+
+vista.addEventListener('touchend', (e) => {
+  if (!toque) return;
+  const fin = e.changedTouches[0];
+  const dx = fin.clientX - toque.x;
+  const dy = fin.clientY - toque.y;
+  const rapido = Date.now() - toque.t < 700;
+  toque = null;
+  if (!rapido || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  finDeslizamiento = Date.now(); // que no se abra el día sobre el que empezó el gesto
+  const direccion = dx < 0 ? 'siguiente' : 'anterior';
+  // Se repinta después de terminar el gesto, no en mitad de él.
+  setTimeout(() => {
+    if (!calendario.accion(direccion)) return;
+    refrescar();
+    vista.querySelector('.mes, .semana')?.classList.add(dx < 0 ? 'entra-derecha' : 'entra-izquierda');
+  }, 0);
+}, { passive: true });
+
 // ---------- Toques (delegados) ----------
 
 document.addEventListener('click', (e) => {
+  if (Date.now() - finDeslizamiento < 400) return;
   const el = e.target.closest('button, [data-dia]');
   if (!el) return;
   const d = el.dataset;
