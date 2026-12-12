@@ -104,8 +104,34 @@ function sembrar() {
   guardar();
 }
 
+// Nómina como fijo de ingreso: el 27 de cada mes, a partir del próximo 27.
+function sembrarNomina() {
+  if (estado.nominaSembrada) return;
+  if (!estado.fijos.some((x) => x.id === 'fijo-nomina')) {
+    const hoy = new Date();
+    let proximo = new Date(hoy.getFullYear(), hoy.getMonth(), 27);
+    const nominaEsteMes = estado.movimientos.some((m) => !m.borrado && m.tipo === 'ingreso' && m.categoria === 'nomina'
+      && m.fecha >= `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-20`);
+    if (hoy.getDate() > 27 || nominaEsteMes) proximo = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 27);
+    const dos = (n) => String(n).padStart(2, '0');
+    const ultima = estado.movimientos.filter((m) => !m.borrado && m.tipo === 'ingreso' && m.categoria === 'nomina' && !m.pagaExtra)
+      .sort((a, b) => a.fecha.localeCompare(b.fecha)).at(-1);
+    const fijo = {
+      id: 'fijo-nomina', nombre: 'Nómina', tipo: 'ingreso', categoria: 'nomina', frecuencia: 'mensual',
+      importe: ultima?.importe ?? null,
+      fechaInicio: `${proximo.getFullYear()}-${dos(proximo.getMonth() + 1)}-${dos(proximo.getDate())}`,
+      fechaFin: null, avisos: [0], omitidos: [], nota: '', actualizado: 1, borrado: false,
+    };
+    estado.fijos.push(fijo);
+    estado.sync.pendientes[fijo.id] = fijo.actualizado;
+  }
+  estado.nominaSembrada = true;
+  guardar();
+}
+
 let estado = cargar();
 sembrar();
+sembrarNomina();
 const oyentes = new Set();
 
 function cargar() {

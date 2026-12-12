@@ -99,6 +99,7 @@ export function eventoDeFijo(fijo) {
     cadaMeses: PASOS[fijo.frecuencia] ?? 1,
     hasta: fijo.fechaFin ?? null,
     avisos: fijo.avisos ?? [],
+    ingreso: fijo.tipo === 'ingreso',
   };
 }
 
@@ -113,7 +114,7 @@ export function textoAviso({ evento, fecha, minutos }, ahora) {
   else cuando = `El ${d} de ${MESES[m - 1]}${a !== hoy.a ? ` de ${a}` : ''}`;
   if (evento.id.startsWith('fijo:')) {
     const dia = cuando === 'Ahora' ? 'hoy' : cuando.charAt(0).toLowerCase() + cuando.slice(1);
-    return { titulo: evento.titulo, cuerpo: `Cargo previsto ${dia}`, etiqueta: `${evento.id}|${fecha}` };
+    return { titulo: evento.titulo, cuerpo: `${evento.ingreso ? 'Cobro' : 'Cargo'} previsto ${dia}`, etiqueta: `${evento.id}|${fecha}` };
   }
   const hora = evento.hora ? `a las ${evento.hora}` : 'todo el día';
   return { titulo: evento.titulo, cuerpo: `${cuando} ${hora}`, etiqueta: `${evento.id}|${fecha}` };

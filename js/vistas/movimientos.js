@@ -13,7 +13,7 @@ const estado = { periodo: null };
 function filaMovimiento(m) {
   const cat = categoriaMovimiento(m);
   const titulo = m.nota || cat?.nombre || 'Movimiento';
-  const detalle = [cat?.nombre ?? '', m.fijoId ? 'fijo' : ''].filter(Boolean).join(' · ');
+  const detalle = [cat?.nombre ?? '', m.fijoId ? 'fijo' : '', m.pagaExtra ? 'paga extra' : ''].filter(Boolean).join(' · ');
   const ingreso = m.tipo === 'ingreso';
   return `
     <button class="fila" data-editar-movimiento="${html(m.id)}">
@@ -30,7 +30,8 @@ export function pintar(vista) {
   const periodo = estado.periodo ? dinero.recalcular(estado.periodo) : dinero.periodoActual();
   estado.periodo = periodo;
   const { ingresos, gastos, queda } = dinero.totales(periodo);
-  const pendientes = pendientesEntre(periodo.inicio, periodo.finEstimado);
+  const tope = periodo.fin ?? (hoy() > periodo.finEstimado ? hoy() : periodo.finEstimado);
+  const pendientes = pendientesEntre(periodo.inicio, tope);
   const haySiguiente = !!dinero.siguiente(periodo);
   const claveHoy = claveFecha(hoy());
 

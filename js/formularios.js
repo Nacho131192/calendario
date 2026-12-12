@@ -108,6 +108,8 @@ export function abrirMovimiento(id = null) {
   f.importe.setCustomValidity('');
   f.fecha.value = m?.fecha ?? hoyClave();
   f.nota.value = m?.nota ?? '';
+  f.pagaExtra.checked = !!m?.pagaExtra;
+  actualizarPagaExtra();
   const notaFijo = f.querySelector('[data-nota-fijo]');
   const fijo = m?.fijoId ? datos.obtener('fijo', m.fijoId) : null;
   notaFijo.hidden = !m?.fijoId;
@@ -118,9 +120,22 @@ export function abrirMovimiento(id = null) {
   hojas.movimiento.showModal();
 }
 
+// La casilla de paga extra solo aparece en ingresos de nómina.
+function actualizarPagaExtra() {
+  const f = forms.movimiento;
+  const esNomina = f.tipo.value === 'ingreso' && f.categoria.value === 'nomina';
+  f.querySelector('[data-paga-extra]').hidden = !esNomina;
+  f.querySelector('[data-ayuda-nomina]').hidden = !esNomina;
+  if (!esNomina) f.pagaExtra.checked = false;
+}
+
 forms.movimiento.querySelectorAll('input[name="tipo"]').forEach((radio) => {
-  radio.addEventListener('change', () => rellenarCategorias(forms.movimiento.categoria, forms.movimiento.tipo.value));
+  radio.addEventListener('change', () => {
+    rellenarCategorias(forms.movimiento.categoria, forms.movimiento.tipo.value);
+    actualizarPagaExtra();
+  });
 });
+forms.movimiento.categoria.addEventListener('change', actualizarPagaExtra);
 forms.movimiento.importe.addEventListener('input', () => forms.movimiento.importe.setCustomValidity(''));
 
 forms.movimiento.addEventListener('submit', (e) => {
@@ -134,6 +149,7 @@ forms.movimiento.addEventListener('submit', (e) => {
     importe,
     fecha: f.fecha.value,
     categoria: f.categoria.value,
+    pagaExtra: f.pagaExtra.checked,
     nota: f.nota.value.trim(),
   });
   hojas.movimiento.close();
@@ -233,8 +249,13 @@ export function abrirConfirmar(fijoId, fecha) {
   f.dataset.fijo = fijoId;
   f.dataset.ocurrencia = fecha;
   $('titulo-hoja-confirmar').textContent = fijo.nombre;
-  f.querySelector('[data-detalle]').textContent =
-    `Cargo previsto el ${fechaLarga(desdeClave(fecha)).toLowerCase()}${fijo.importe == null ? '. Escribe el importe que te han cobrado.' : '.'}`;
+  const ingreso = fijo.tipo === 'ingreso';
+  f.querySelector('[data-detalle]').textContent = ingreso
+    ? `Cobro previsto el ${fechaLarga(desdeClave(fecha)).toLowerCase()}. Ajusta la cantidad si este mes ha sido distinta (horas extra…) y la fecha si has cobrado otro día.`
+    : `Cargo previsto el ${fechaLarga(desdeClave(fecha)).toLowerCase()}${fijo.importe == null ? '. Escribe el importe que te han cobrado.' : '.'}`;
+  f.querySelector('[data-texto-fecha]').textContent = ingreso ? 'Fecha del cobro' : 'Fecha del cargo';
+  f.querySelector('[data-texto-confirmar]').textContent = ingreso ? 'Confirmar cobro' : 'Confirmar cargo';
+  f.querySelector('[data-omitir]').textContent = ingreso ? 'Este mes no hubo cobro' : 'Este mes no hubo cargo';
   f.importe.value = importeTexto(fijo.importe);
   f.importe.setCustomValidity('');
   f.fecha.value = fecha;
@@ -263,7 +284,7 @@ forms.confirmar.addEventListener('submit', (e) => {
   });
   if (f.guardarImporte.checked) datos.guardarItem('fijo', { id: fijo.id, importe });
   hojas.confirmar.close();
-  avisar(`${fijo.nombre}: confirmado`);
+  avisar(`Confirmado: ${fijo.nombre}`);
 });
 
 forms.confirmar.querySelector('[data-omitir]').addEventListener('click', () => {

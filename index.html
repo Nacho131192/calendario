@@ -102,6 +102,8 @@
       <label class="campo">Fecha <input type="date" name="fecha" required></label>
       <label class="campo">Categoría <select name="categoria"></select></label>
     </div>
+    <label class="interruptor" data-paga-extra hidden><input type="checkbox" name="pagaExtra"> Es paga extra</label>
+    <p class="ayuda" data-ayuda-nomina hidden>Cada nómina empieza un periodo nuevo de tus cuentas. Una paga extra suma al periodo actual sin empezar otro.</p>
     <label class="campo">Nota <input name="nota" maxlength="200" autocomplete="off" placeholder="¿Qué ha sido exactamente?"></label>
     <p class="nota-hoja" data-nota-fijo hidden></p>
     <button type="submit" class="boton boton-principal">Guardar movimiento</button>
@@ -174,9 +176,9 @@
     <p class="ayuda" data-detalle></p>
     <label class="campo importe">Importe
       <span class="importe-caja"><input name="importe" required inputmode="decimal" autocomplete="off" placeholder="0,00"><span>€</span></span></label>
-    <label class="campo">Fecha del cargo <input type="date" name="fecha" required></label>
+    <label class="campo"><span data-texto-fecha>Fecha del cargo</span> <input type="date" name="fecha" required></label>
     <label class="interruptor"><input type="checkbox" name="guardarImporte"> Usar este importe a partir de ahora</label>
-    <button type="submit" class="boton boton-principal">Confirmar cargo</button>
+    <button type="submit" class="boton boton-principal" data-texto-confirmar>Confirmar cargo</button>
     <button type="button" class="boton boton-blanco" data-omitir>Este mes no hubo cargo</button>
   </form>
 </dialog>

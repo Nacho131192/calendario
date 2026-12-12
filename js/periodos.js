@@ -4,22 +4,15 @@ import { claveFecha, desdeClave, sumarDias } from './fechas.js';
 
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-// Una nómina a menos de estos días de la anterior (p. ej. una paga extra) no abre periodo nuevo.
-const SEPARACION_MINIMA = 10;
 
 const corta = (f) => `${f.getDate()} ${CORTOS[f.getMonth()]}`;
 
 // Fechas de inicio de periodo a partir de los movimientos.
+// Cada nómina abre periodo, salvo las marcadas como paga extra.
 export function iniciosDeNomina(movimientos) {
-  const fechas = [...new Set(movimientos
-    .filter((m) => m.tipo === 'ingreso' && m.categoria === 'nomina')
+  return [...new Set(movimientos
+    .filter((m) => m.tipo === 'ingreso' && m.categoria === 'nomina' && !m.pagaExtra)
     .map((m) => m.fecha))].sort();
-  const inicios = [];
-  for (const f of fechas) {
-    const anterior = inicios.at(-1);
-    if (!anterior || (desdeClave(f) - desdeClave(anterior)) / 86400000 >= SEPARACION_MINIMA) inicios.push(f);
-  }
-  return inicios;
 }
 
 function nombrePorInicio(inicio) {

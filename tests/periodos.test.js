@@ -41,9 +41,9 @@ test('antes de la primera nómina se usan meses de calendario recortados', () =>
   assert.equal(oct.etiqueta, '');
 });
 
-test('una paga extra cercana no abre un periodo nuevo', () => {
-  const inicios = iniciosDeNomina([nomina('2026-11-27'), nomina('2026-12-01')]);
-  assert.deepEqual(inicios, ['2026-11-27']);
+test('la paga extra cuenta como ingreso pero no abre periodo', () => {
+  const inicios = iniciosDeNomina([nomina('2026-11-27'), { ...nomina('2026-12-15'), pagaExtra: true }, nomina('2026-12-18')]);
+  assert.deepEqual(inicios, ['2026-11-27', '2026-12-18']);
 });
 
 test('sin nóminas, todo funciona por meses', () => {

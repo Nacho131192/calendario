@@ -72,3 +72,10 @@ test('texto del aviso de un fijo', () => {
   const [p] = avisosPendientes([fijo], ahora);
   assert.equal(textoAviso(p, ahora).cuerpo, 'Cargo previsto mañana');
 });
+
+test('el aviso de la nómina habla de cobro', () => {
+  const ahora = instanteMadrid(2026, 12, 27, 9, 0);
+  const nomina = eventoDeFijo({ id: 'fijo-nomina', nombre: 'Nómina', tipo: 'ingreso', importe: 2150, fechaInicio: '2026-12-27', frecuencia: 'mensual', avisos: [0] });
+  const [p] = avisosPendientes([nomina], ahora);
+  assert.equal(textoAviso(p, ahora).cuerpo, 'Cobro previsto hoy');
+});
