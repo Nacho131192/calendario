@@ -3,6 +3,7 @@ import * as sync from '../sync.js';
 import { claveFecha, sumarDias, fechaLarga, fechaCorta, saludo, ocurreEl, euros, desdeClave } from '../fechas.js';
 import { SVG, filaEvento, filaFijoPendiente } from '../ui.js';
 import { pendientesEntre } from '../fijos.js';
+import * as dinero from '../dinero.js';
 
 const NOMBRE = 'Nacho';
 
@@ -10,16 +11,6 @@ export function eventosDelDia(fecha) {
   return datos.eventos()
     .filter((e) => ocurreEl(e, fecha))
     .sort((a, b) => (a.hora ?? '').localeCompare(b.hora ?? ''));
-}
-
-export function saldoDelMes(primero) {
-  const prefijo = claveFecha(primero).slice(0, 7);
-  let ingresos = 0, gastos = 0;
-  for (const m of datos.movimientos()) {
-    if (!m.fecha.startsWith(prefijo)) continue;
-    if (m.tipo === 'ingreso') ingresos += m.importe; else gastos += m.importe;
-  }
-  return { ingresos, gastos, queda: ingresos - gastos };
 }
 
 function tarjetaDia(titulo, fecha, cargos, vacioTexto, hoy) {
@@ -38,15 +29,14 @@ function tarjetaDia(titulo, fecha, cargos, vacioTexto, hoy) {
 export function pintar(vista) {
   const ahora = new Date();
   const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
-  const primero = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
-  const { ingresos, gastos, queda } = saldoDelMes(primero);
+  const periodo = dinero.periodoActual();
+  const { ingresos, gastos, queda } = dinero.totales(periodo);
   const porcentaje = ingresos > 0 ? Math.round((gastos / ingresos) * 100) : null;
-  const mes = new Intl.DateTimeFormat('es-ES', { month: 'long' }).format(hoy);
   const manana = sumarDias(hoy, 1);
   const pasado = sumarDias(hoy, 2);
 
-  // Fijos: hoy incluye los vencidos de este mes que siguen sin confirmar.
-  const cargos = pendientesEntre(primero, pasado);
+  // Fijos: hoy incluye los vencidos de este periodo que siguen sin confirmar.
+  const cargos = pendientesEntre(periodo.inicio, pasado);
   const deHoy = cargos.filter((c) => c.fecha <= claveFecha(hoy));
   const deManana = cargos.filter((c) => c.fecha === claveFecha(manana));
   const dePasado = cargos.filter((c) => c.fecha === claveFecha(pasado));
@@ -60,9 +50,9 @@ export function pintar(vista) {
       <button class="boton-icono${sync.conectado() ? '' : ' punto-aviso'}" aria-label="Avisos y copia de seguridad" data-accion="avisos">${SVG.campana}</button>
     </header>
 
-    <section class="saldo" aria-label="Saldo del mes">
+    <section class="saldo" aria-label="Saldo del periodo">
       <div class="saldo-cabecera">
-        <span>Te queda en ${mes}</span>
+        <span>Te queda en ${periodo.nombre.toLowerCase()}${periodo.etiqueta ? ` <small>· ${periodo.etiqueta}</small>` : ''}</span>
         ${porcentaje !== null ? `<span class="etiqueta-acento">${porcentaje} % gastado</span>` : ''}
       </div>
       <div class="saldo-cifra${queda < 0 ? ' negativo' : ''}">${euros(queda)}</div>

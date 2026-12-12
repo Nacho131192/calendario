@@ -3,12 +3,12 @@ import * as datos from '../datos.js';
 import { claveFecha, desdeClave, fechaCorta, euros } from '../fechas.js';
 import { SVG, html, iconoCategoria, categoriaMovimiento, filaFijoPendiente } from '../ui.js';
 import { pendientesEntre } from '../fijos.js';
-import { saldoDelMes } from './hoy.js';
+import * as dinero from '../dinero.js';
 
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const hoy = () => { const a = new Date(); return new Date(a.getFullYear(), a.getMonth(), a.getDate()); };
 
-const estado = { mes: new Date(hoy().getFullYear(), hoy().getMonth(), 1) };
+const estado = { periodo: null };
 
 function filaMovimiento(m) {
   const cat = categoriaMovimiento(m);
@@ -27,14 +27,14 @@ function filaMovimiento(m) {
 }
 
 export function pintar(vista) {
-  const primero = estado.mes;
-  const ultimo = new Date(primero.getFullYear(), primero.getMonth() + 1, 0);
-  const prefijo = claveFecha(primero).slice(0, 7);
-  const { ingresos, gastos, queda } = saldoDelMes(primero);
-  const pendientes = pendientesEntre(primero, ultimo);
+  const periodo = estado.periodo ? dinero.recalcular(estado.periodo) : dinero.periodoActual();
+  estado.periodo = periodo;
+  const { ingresos, gastos, queda } = dinero.totales(periodo);
+  const pendientes = pendientesEntre(periodo.inicio, periodo.finEstimado);
+  const haySiguiente = !!dinero.siguiente(periodo);
   const claveHoy = claveFecha(hoy());
 
-  const lista = datos.movimientos().filter((m) => m.fecha.startsWith(prefijo))
+  const lista = dinero.movimientosDe(periodo)
     .sort((a, b) => b.fecha.localeCompare(a.fecha) || (b.creado ?? '').localeCompare(a.creado ?? ''));
   const porDia = new Map();
   for (const m of lista) (porDia.get(m.fecha) ?? porDia.set(m.fecha, []).get(m.fecha)).push(m);
@@ -48,9 +48,9 @@ export function pintar(vista) {
       <div>
         <h1>Movimientos</h1>
         <div class="selector-mes">
-          <button class="boton-flecha" data-mov="anterior" aria-label="Mes anterior">${SVG.izquierda}</button>
-          <span>${MESES[primero.getMonth()]} ${primero.getFullYear()}</span>
-          <button class="boton-flecha" data-mov="siguiente" aria-label="Mes siguiente">${SVG.derecha}</button>
+          <button class="boton-flecha" data-mov="anterior" aria-label="Periodo anterior">${SVG.izquierda}</button>
+          <span>${periodo.nombre} ${periodo.anio}${periodo.etiqueta ? ` <small>· ${periodo.etiqueta}</small>` : ''}</span>
+          <button class="boton-flecha" data-mov="siguiente" aria-label="Periodo siguiente"${haySiguiente ? '' : ' disabled'}>${SVG.derecha}</button>
         </div>
       </div>
       <div class="grupo-botones">
@@ -71,12 +71,15 @@ export function pintar(vista) {
         ${pendientes.map((c) => filaFijoPendiente(c.fijo, c.fecha, { conFecha: fechaCorta(desdeClave(c.fecha)) })).join('')}
       </section>` : ''}
 
-    ${grupos || '<p class="vacio centrado">No hay movimientos este mes.</p>'}`;
+    ${grupos || '<p class="vacio centrado">No hay movimientos en este periodo.</p>'}`;
 }
 
 export function accion(nombre) {
   const paso = nombre === 'anterior' ? -1 : nombre === 'siguiente' ? 1 : 0;
   if (!paso) return false;
-  estado.mes = new Date(estado.mes.getFullYear(), estado.mes.getMonth() + paso, 1);
+  const actual = estado.periodo ?? dinero.periodoActual();
+  const otro = paso < 0 ? dinero.anterior(actual) : dinero.siguiente(actual);
+  if (!otro) return false;
+  estado.periodo = otro;
   return true;
 }

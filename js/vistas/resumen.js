@@ -2,31 +2,18 @@
 import * as datos from '../datos.js';
 import { claveFecha, euros } from '../fechas.js';
 import { SVG, html } from '../ui.js';
+import * as dinero from '../dinero.js';
 
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-const hoy = () => new Date();
-const estado = { mes: new Date(hoy().getFullYear(), hoy().getMonth(), 1) };
+const estado = { periodo: null };
 
-const sumarMeses = (f, n) => new Date(f.getFullYear(), f.getMonth() + n, 1);
-
-// Totales de un mes: { ingresos, gastos, porCategoria: { id: importe } }
-function totales(primero) {
-  const prefijo = claveFecha(primero).slice(0, 7);
-  const t = { ingresos: 0, gastos: 0, porCategoria: {} };
-  for (const m of datos.movimientos()) {
-    if (!m.fecha.startsWith(prefijo)) continue;
-    if (m.tipo === 'ingreso') { t.ingresos += m.importe; continue; }
-    t.gastos += m.importe;
-    t.porCategoria[m.categoria] = (t.porCategoria[m.categoria] ?? 0) + m.importe;
-  }
-  return t;
-}
+const totales = (p) => dinero.totales(p);
 
 const sinEuro = (n) => euros(n).replace(' €', '');
 
 function tarjetaCategorias(actual, anterior, nombreAnterior) {
   const ids = new Set([...Object.keys(actual.porCategoria), ...Object.keys(anterior.porCategoria)]);
-  if (!ids.size) return '<section class="tarjeta"><p class="vacio">Aún no hay gastos este mes.</p></section>';
+  if (!ids.size) return '<section class="tarjeta"><p class="vacio">Aún no hay gastos en este periodo.</p></section>';
   const filas = [...ids].map((id) => ({
     id,
     cat: datos.categoria('gasto', id) ?? { nombre: 'Sin categoría', color: '#3D4B42' },
@@ -62,11 +49,9 @@ function tarjetaCategorias(actual, anterior, nombreAnterior) {
 }
 
 function tarjetaEvolucion(ultimo) {
-  const meses = [];
-  for (let i = 5; i >= 0; i--) {
-    const primero = sumarMeses(ultimo, -i);
-    meses.push({ primero, ...totales(primero) });
-  }
+  const periodos = [ultimo];
+  for (let i = 0; i < 5; i++) periodos.unshift(dinero.anterior(periodos[0]));
+  const meses = periodos.map((p) => ({ periodo: p, ...totales(p) }));
   const max = Math.max(1, ...meses.map((m) => Math.max(m.ingresos, m.gastos)));
   const alto = 130;
   const ahorro = meses.reduce((n, m) => n + m.ingresos - m.gastos, 0);
@@ -77,27 +62,29 @@ function tarjetaEvolucion(ultimo) {
         <i class="ingresos" style="height:${(m.ingresos / max) * alto}px"></i>
         <i class="gastos" style="height:${(m.gastos / max) * alto}px"></i>
       </span>
-      <span class="columna-mes">${MESES[m.primero.getMonth()].slice(0, 3)}</span>
+      <span class="columna-mes">${m.periodo.nombre.slice(0, 3)}</span>
     </div>`).join('');
-  const texto = meses.map((m) => `${MESES[m.primero.getMonth()]}: ingresos ${euros(m.ingresos)}, gastos ${euros(m.gastos)}`).join('; ');
+  const texto = meses.map((m) => `${m.periodo.nombre}: ingresos ${euros(m.ingresos)}, gastos ${euros(m.gastos)}`).join('; ');
 
   return `
     <section class="tarjeta evolucion">
       <div class="categorias-cabecera">
-        <span>Últimos seis meses</span>
+        <span>Últimos seis periodos</span>
         <span class="leyenda"><i class="ingresos"></i>Ingresos <i class="gastos"></i>Gastos</span>
       </div>
       <div class="grafico" role="img" aria-label="${html(texto)}">${columnas}</div>
-      <p class="ahorro-seis">Ahorro en estos seis meses: <strong>${euros(ahorro)}</strong></p>
+      <p class="ahorro-seis">Ahorro en estos seis periodos: <strong>${euros(ahorro)}</strong></p>
     </section>`;
 }
 
 export function pintar(vista) {
-  const primero = estado.mes;
-  const anteriorMes = sumarMeses(primero, -1);
-  const actual = totales(primero);
-  const anterior = totales(anteriorMes);
-  const nombreAnterior = MESES[anteriorMes.getMonth()];
+  const periodo = estado.periodo ? dinero.recalcular(estado.periodo) : dinero.periodoActual();
+  estado.periodo = periodo;
+  const periodoAnterior = dinero.anterior(periodo);
+  const actual = totales(periodo);
+  const anterior = totales(periodoAnterior);
+  const nombreAnterior = periodoAnterior.nombre;
+  const haySiguiente = !!dinero.siguiente(periodo);
   const diferencia = actual.gastos - anterior.gastos;
   const ahorro = actual.ingresos - actual.gastos;
 
@@ -115,26 +102,29 @@ export function pintar(vista) {
       <div>
         <h1>Resumen</h1>
         <div class="selector-mes">
-          <button class="boton-flecha" data-res="anterior" aria-label="Mes anterior">${SVG.izquierda}</button>
-          <span>${MESES[primero.getMonth()]} ${primero.getFullYear()}</span>
-          <button class="boton-flecha" data-res="siguiente" aria-label="Mes siguiente">${SVG.derecha}</button>
+          <button class="boton-flecha" data-res="anterior" aria-label="Periodo anterior">${SVG.izquierda}</button>
+          <span>${periodo.nombre} ${periodo.anio}${periodo.etiqueta ? ` <small>· ${periodo.etiqueta}</small>` : ''}</span>
+          <button class="boton-flecha" data-res="siguiente" aria-label="Periodo siguiente"${haySiguiente ? '' : ' disabled'}>${SVG.derecha}</button>
         </div>
       </div>
     </header>
 
     <section class="saldo">
-      <div class="saldo-cabecera"><span>Gastado en ${MESES[primero.getMonth()].toLowerCase()}</span></div>
+      <div class="saldo-cabecera"><span>Gastado en ${periodo.nombre.toLowerCase()}</span></div>
       <div class="saldo-cifra resumen-cifra">${euros(actual.gastos)}</div>
       ${chipComparacion || chipAhorro ? `<div class="chips-resumen">${chipComparacion}${chipAhorro}</div>` : ''}
     </section>
 
     ${tarjetaCategorias(actual, anterior, nombreAnterior)}
-    ${tarjetaEvolucion(primero)}`;
+    ${tarjetaEvolucion(periodo)}`;
 }
 
 export function accion(nombre) {
   const paso = nombre === 'anterior' ? -1 : nombre === 'siguiente' ? 1 : 0;
   if (!paso) return false;
-  estado.mes = sumarMeses(estado.mes, paso);
+  const actual = estado.periodo ?? dinero.periodoActual();
+  const otro = paso < 0 ? dinero.anterior(actual) : dinero.siguiente(actual);
+  if (!otro) return false;
+  estado.periodo = otro;
   return true;
 }
