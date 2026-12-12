@@ -58,6 +58,41 @@ function cabecera(titulo) {
     </div>`;
 }
 
+function celda(d, contenido, hoy, fuera = false) {
+  const clave = claveFecha(d);
+  const items = contenido[clave] ?? [];
+  const visibles = items.slice(0, 3);
+  const clases = ['celda'];
+  if (fuera) clases.push('fuera');
+  if (clave === hoy) clases.push('hoy');
+  const etiqueta = `${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()}${items.length ? `, ${items.length} ${items.length === 1 ? 'cosa' : 'cosas'}` : ''}`;
+  return `
+      <button class="${clases.join(' ')}" data-dia="${clave}" aria-label="${etiqueta}">
+        <span class="celda-numero">${d.getDate()}</span>
+        ${visibles.map((i) => `<span class="pastilla${i.estado === 'confirmado' ? ' hecha' : ''}" style="background:${i.colores.fondo};color:${i.colores.color}">${html(i.titulo)}</span>`).join('')}
+        ${items.length > 3 ? `<span class="mas-items">+${items.length - 3}</span>` : ''}
+      </button>`;
+}
+
+// Semana actual (de lunes a domingo) con la estética del mes, para la pantalla Hoy.
+export function semanaCompacta() {
+  const lunes = lunesDe(hoyDia());
+  const domingo = sumarDias(lunes, 6);
+  const contenido = contenidoEntre(lunes, domingo);
+  const hoy = claveFecha(hoyDia());
+  let celdas = '';
+  for (let d = new Date(lunes); d <= domingo; d = sumarDias(d, 1)) celdas += celda(d, contenido, hoy);
+  return `
+    <section class="mes semana-compacta" aria-label="Esta semana">
+      <div class="semana-compacta-cabecera">
+        <h2>Esta semana</h2>
+        <a href="#calendario">Ver calendario</a>
+      </div>
+      <div class="dias-semana" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+      <div class="rejilla-mes">${celdas}</div>
+    </section>`;
+}
+
 function pintarMes(vista) {
   const primero = estado.mes;
   const ultimo = new Date(primero.getFullYear(), primero.getMonth() + 1, 0);
@@ -68,19 +103,7 @@ function pintarMes(vista) {
 
   let celdas = '';
   for (let d = new Date(inicio); d <= fin; d = sumarDias(d, 1)) {
-    const clave = claveFecha(d);
-    const items = contenido[clave] ?? [];
-    const visibles = items.slice(0, 3);
-    const clases = ['celda'];
-    if (d.getMonth() !== primero.getMonth()) clases.push('fuera');
-    if (clave === hoy) clases.push('hoy');
-    const etiqueta = `${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()}${items.length ? `, ${items.length} ${items.length === 1 ? 'cosa' : 'cosas'}` : ''}`;
-    celdas += `
-      <button class="${clases.join(' ')}" data-dia="${clave}" aria-label="${etiqueta}">
-        <span class="celda-numero">${d.getDate()}</span>
-        ${visibles.map((i) => `<span class="pastilla${i.estado === 'confirmado' ? ' hecha' : ''}" style="background:${i.colores.fondo};color:${i.colores.color}">${html(i.titulo)}</span>`).join('')}
-        ${items.length > 3 ? `<span class="mas-items">+${items.length - 3}</span>` : ''}
-      </button>`;
+    celdas += celda(d, contenido, hoy, d.getMonth() !== primero.getMonth());
   }
 
   vista.innerHTML = `

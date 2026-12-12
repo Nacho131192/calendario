@@ -4,6 +4,7 @@ import { claveFecha, sumarDias, fechaLarga, fechaCorta, saludo, ocurreEl, euros,
 import { SVG, filaEvento, filaFijoPendiente } from '../ui.js';
 import { pendientesEntre } from '../fijos.js';
 import * as dinero from '../dinero.js';
+import { semanaCompacta } from './calendario.js';
 
 const NOMBRE = 'Nacho';
 
@@ -100,5 +101,7 @@ export function pintar(vista) {
     <div class="rejilla-dias">
       ${tarjetaDia(fechaCorta(manana), manana, deManana, 'Libre.', hoy)}
       ${tarjetaDia(fechaCorta(pasado), pasado, dePasado, 'Libre.', hoy)}
-    </div>`;
+    </div>
+
+    ${semanaCompacta()}`;
 }

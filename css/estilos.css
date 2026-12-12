@@ -370,3 +370,10 @@ button.categoria:active { background: #F4F6F1; }
 
 /* Sin zoom por doble toque: los toques responden al instante (se puede seguir ampliando con dos dedos) */
 html, body { touch-action: manipulation; }
+
+/* Semana en la pantalla Hoy */
+.semana-compacta { padding-top: 12px; }
+.semana-compacta-cabecera { display: flex; justify-content: space-between; align-items: baseline; padding: 0 12px 8px; }
+.semana-compacta-cabecera h2 { margin: 0; font-family: var(--serif); font-size: 18px; font-weight: 600; }
+.semana-compacta-cabecera a { font-size: 13px; font-weight: 700; color: var(--tinta-suave); text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+.semana-compacta .celda { min-height: 84px; }
