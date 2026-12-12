@@ -61,6 +61,7 @@ document.addEventListener('click', (e) => {
     case 'nuevo-evento': return hojas.abrirEvento();
     case 'nuevo-movimiento': return hojas.abrirMovimiento();
     case 'fijos': return hojas.abrirFijos();
+    case 'saldo': return hojas.abrirSaldo();
     case 'avisos': return abrirAjustes();
     default:
   }

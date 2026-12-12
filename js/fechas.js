@@ -111,6 +111,12 @@ export function euros(cantidad, { signo = false } = {}) {
   return `${prefijo}${conPuntos},${decimales} €`;
 }
 
+// Como leerImporte, pero admite un signo menos delante (saldo en números rojos).
+export function leerImporteConSigno(texto) {
+  const t = String(texto).trim().replace(/^[−–]/, '-');
+  return t.startsWith('-') ? -leerImporte(t.slice(1)) : leerImporte(t);
+}
+
 // "1.384,60" o "12.5" -> número (o NaN)
 export function leerImporte(texto) {
   const limpio = String(texto).trim().replace(/\s|€/g, '');

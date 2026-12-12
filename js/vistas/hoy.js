@@ -26,6 +26,32 @@ function tarjetaDia(titulo, fecha, cargos, vacioTexto, hoy) {
     </section>`;
 }
 
+const CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+function tarjetaCuenta() {
+  const cuenta = dinero.saldoCuenta();
+  if (!cuenta) {
+    return `
+      <section class="tarjeta cuenta cuenta-vacia">
+        <div>
+          <h2>¿Cuánto tienes en tu cuenta?</h2>
+          <p class="vacio">Indícalo una vez y la app irá sumando tus ingresos y restando tus gastos.</p>
+        </div>
+        <button class="boton-pequeno" data-accion="saldo">Indicar saldo</button>
+      </section>`;
+  }
+  const f = desdeClave(cuenta.fecha);
+  return `
+    <section class="tarjeta cuenta" aria-label="Total en tu cuenta">
+      <div>
+        <div class="cuenta-etiqueta">En tu cuenta</div>
+        <div class="cuenta-cifra${cuenta.total < 0 ? ' negativo' : ''}">${euros(cuenta.total)}</div>
+        <div class="cuenta-detalle">Cuadrado con tu banco el ${f.getDate()} ${CORTOS[f.getMonth()]}</div>
+      </div>
+      <button class="boton-chip" data-accion="saldo">Ajustar</button>
+    </section>`;
+}
+
 export function pintar(vista) {
   const ahora = new Date();
   const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
@@ -49,6 +75,8 @@ export function pintar(vista) {
       </div>
       <button class="boton-icono${sync.conectado() ? '' : ' punto-aviso'}" aria-label="Avisos y copia de seguridad" data-accion="avisos">${SVG.campana}</button>
     </header>
+
+    ${tarjetaCuenta()}
 
     <section class="saldo" aria-label="Saldo del periodo">
       <div class="saldo-cabecera">

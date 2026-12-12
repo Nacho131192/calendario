@@ -209,6 +209,22 @@
   </div>
 </dialog>
 
+<!-- Saldo de la cuenta -->
+<dialog id="hoja-saldo" class="hoja" aria-labelledby="titulo-hoja-saldo">
+  <form method="dialog" id="form-saldo">
+    <header class="hoja-cabecera">
+      <h2 id="titulo-hoja-saldo">Tu cuenta</h2>
+      <button type="button" class="boton-icono" data-cerrar aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    <p class="ayuda">Mira en la app de tu banco cuánto tienes ahora mismo y escríbelo aquí. Desde este momento se sumarán tus ingresos y se restarán tus gastos. Puedes volver a ajustarlo cuando quieras.</p>
+    <label class="campo importe">Saldo actual
+      <span class="importe-caja"><input name="importe" required inputmode="decimal" autocomplete="off" placeholder="0,00"><span>€</span></span></label>
+    <p class="ayuda">Si estás en números rojos, escribe un menos delante (−120,50).</p>
+    <button type="submit" class="boton boton-principal">Guardar saldo</button>
+  </form>
+</dialog>
+
 <!-- Avisos y copia de seguridad -->
 <dialog id="hoja-ajustes" class="hoja" aria-labelledby="titulo-hoja-ajustes">
   <div class="hoja-contenido">

@@ -60,7 +60,7 @@ const FIJOS_INICIALES = [
   { id: 'fijo-seguro-autocaravana', nombre: 'Seguro de la autocaravana', tipo: 'gasto', categoria: 'seguros', frecuencia: 'anual' },
 ].map((f) => ({ importe: null, fechaInicio: null, fechaFin: null, avisos: [1440], omitidos: [], nota: '', ...f, actualizado: 1, borrado: false }));
 
-const LISTAS = { evento: 'eventos', movimiento: 'movimientos', fijo: 'fijos' };
+const LISTAS = { evento: 'eventos', movimiento: 'movimientos', fijo: 'fijos', ajustes: 'ajustes' };
 
 function vacio() {
   return {
@@ -68,6 +68,7 @@ function vacio() {
     eventos: [],
     movimientos: [],
     fijos: [],
+    ajustes: [],
     categorias: structuredClone(CATEGORIAS_INICIALES),
     sync: { version: 0, pendientes: {} },
   };

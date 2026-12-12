@@ -68,3 +68,6 @@ Piezas:
 
 ## Periodos de dinero (de nómina a nómina)
 El saldo de «Hoy», Movimientos y Resumen no usan meses de calendario: cada ingreso de la categoría «Nómina» abre un periodo que dura hasta el día antes de la siguiente nómina. El periodo lleva el nombre del mes que cubre (si se cobra después del día 15, el del mes siguiente). Un ingreso de nómina marcado como «Paga extra» suma al periodo actual sin abrir otro. La nómina es además un fijo de ingreso (el 27 de cada mes) que se confirma ajustando la cantidad y la fecha. Antes de la primera nómina apuntada se usan meses de calendario.
+
+## Total en la cuenta
+Encima del recuadro del periodo, «En tu cuenta» muestra el dinero total: el saldo que Nacho indica de su banco más los ingresos y menos los gastos apuntados después (sin contar los de fecha futura). «Ajustar» vuelve a cuadrarlo con el banco. Se sincroniza como elemento de ajustes.

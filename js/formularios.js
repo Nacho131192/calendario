@@ -6,13 +6,15 @@ import {
 } from './fechas.js';
 import { html, avisar, prepararBorrado, filaEvento, filaFijoPendiente, iconoCategoria, COLOR_FIJO } from './ui.js';
 import { cargosEntre } from './fijos.js';
+import * as dinero from './dinero.js';
+import { leerImporteConSigno } from './fechas.js';
 
 const $ = (id) => document.getElementById(id);
 const hojas = {
   evento: $('hoja-evento'), movimiento: $('hoja-movimiento'), fijo: $('hoja-fijo'),
-  confirmar: $('hoja-confirmar'), dia: $('hoja-dia'), fijos: $('hoja-fijos'),
+  confirmar: $('hoja-confirmar'), dia: $('hoja-dia'), fijos: $('hoja-fijos'), saldo: $('hoja-saldo'),
 };
-const forms = { evento: $('form-evento'), movimiento: $('form-movimiento'), fijo: $('form-fijo'), confirmar: $('form-confirmar') };
+const forms = { evento: $('form-evento'), movimiento: $('form-movimiento'), fijo: $('form-fijo'), confirmar: $('form-confirmar'), saldo: $('form-saldo') };
 
 const hoyClave = () => claveFecha(new Date());
 const importeTexto = (n) => (n == null ? '' : String(n.toFixed(2)).replace('.', ','));
@@ -296,6 +298,32 @@ forms.confirmar.querySelector('[data-omitir]').addEventListener('click', () => {
   avisar('Marcado sin cargo');
 });
 
+// ---------- Saldo de la cuenta ----------
+
+export function abrirSaldo() {
+  const f = forms.saldo;
+  f.reset();
+  const cuenta = dinero.saldoCuenta();
+  f.importe.value = cuenta ? importeTexto(Math.abs(cuenta.total)).replace(/^/, cuenta.total < 0 ? '-' : '') : '';
+  f.importe.setCustomValidity('');
+  hojas.saldo.showModal();
+}
+
+forms.saldo.importe.addEventListener('input', () => forms.saldo.importe.setCustomValidity(''));
+forms.saldo.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = forms.saldo;
+  const importe = leerImporteConSigno(f.importe.value);
+  if (!Number.isFinite(importe)) {
+    f.importe.setCustomValidity('Escribe una cantidad válida, por ejemplo 2.345,67');
+    f.importe.reportValidity();
+    return;
+  }
+  dinero.fijarSaldo(importe);
+  hojas.saldo.close();
+  avisar('Saldo guardado');
+});
+
 // ---------- Día del calendario ----------
 
 export function abrirDia(fecha) {
@@ -414,4 +442,4 @@ export function refrescarHojas() {
   if (hojas.fijos.open) pintarFijos();
 }
 
-export const hayFormularioAbierto = () => [hojas.evento, hojas.movimiento, hojas.fijo, hojas.confirmar].some((h) => h.open);
+export const hayFormularioAbierto = () => [hojas.evento, hojas.movimiento, hojas.fijo, hojas.confirmar, hojas.saldo].some((h) => h.open);
