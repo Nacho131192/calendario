@@ -298,3 +298,37 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .hoja-contenido .titulo-grupo { margin: 4px 0 -6px; }
 .hoja-contenido .tarjeta { padding: 4px 16px; }
 [hidden] { display: none !important; }
+
+/* ---------- Resumen ---------- */
+.resumen-cifra { font-size: 44px; margin-top: 4px; }
+.chips-resumen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip-acento, .chip-oscuro { font-size: 12px; font-weight: 700; border-radius: 10px; padding: 4px 10px; }
+.chip-acento { background: var(--acento); color: var(--sobre-acento); }
+.chip-oscuro { background: var(--bosque-claro); color: var(--crema); }
+.categorias { display: flex; flex-direction: column; gap: 12px; }
+.categorias-cabecera { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: var(--tinta-suave); text-transform: uppercase; }
+.leyenda-marca, .leyenda { display: inline-flex; align-items: center; gap: 6px; text-transform: none; }
+.leyenda-marca i { width: 2px; height: 12px; background: var(--tinta); }
+.leyenda i { width: 9px; height: 9px; border-radius: 2px; }
+.leyenda i.gastos { margin-left: 6px; }
+.categoria-linea { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 5px; font-size: 14px; font-weight: 600; }
+.categoria-linea strong { font-weight: 700; font-variant-numeric: tabular-nums; }
+.categoria-linea small { font-size: 11px; font-weight: 700; color: var(--tinta-suave); }
+.categoria-linea small.sube { color: var(--gasto); }
+.categoria-linea small.baja { color: var(--ingreso); }
+.barra { position: relative; height: 10px; background: #EEF0EA; border-radius: 5px; }
+.barra-relleno { display: block; height: 100%; border-radius: 5px; min-width: 2px; }
+.barra-marca { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--tinta); border-radius: 1px; }
+.grafico { height: 160px; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid var(--linea); margin-top: 12px; }
+.columna { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
+.columna-cifra { font-size: 9px; font-weight: 700; color: var(--tinta-suave); margin-bottom: 3px; }
+.columna-barras { display: flex; align-items: flex-end; gap: 3px; }
+.columna-barras i { width: 14px; border-radius: 5px 5px 0 0; }
+.ingresos { background: #6F9A7E; }
+.gastos { background: #F4C9A6; }
+.columna.actual .gastos { background: var(--acento); }
+.columna-mes { position: absolute; bottom: -22px; font-size: 11px; font-weight: 700; color: var(--tinta-suave); }
+.columna.actual .columna-mes { color: var(--tinta); }
+.evolucion { padding-bottom: 14px; }
+.ahorro-seis { margin: 32px 0 0; font-size: 13px; color: var(--tinta-suave); }
+.ahorro-seis strong { color: var(--tinta); }

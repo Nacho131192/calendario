@@ -3,6 +3,7 @@ import * as sync from './sync.js';
 import * as hoy from './vistas/hoy.js';
 import * as calendario from './vistas/calendario.js';
 import * as movimientos from './vistas/movimientos.js';
+import * as resumen from './vistas/resumen.js';
 import * as hojas from './formularios.js';
 import { avisar } from './ui.js';
 
@@ -14,9 +15,7 @@ const SECCIONES = {
   hoy: (v) => hoy.pintar(v),
   calendario: (v) => calendario.pintar(v),
   movimientos: (v) => movimientos.pintar(v),
-  resumen: (v) => {
-    v.innerHTML = '<section class="pendiente"><h1>Resumen</h1><p>Esta sección llega en la siguiente fase.</p></section>';
-  },
+  resumen: (v) => resumen.pintar(v),
 };
 
 const seccionActual = () => (location.hash.slice(1) in SECCIONES ? location.hash.slice(1) : 'hoy');
@@ -57,6 +56,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (d.mov && movimientos.accion(d.mov)) return refrescar();
+  if (d.res && resumen.accion(d.res)) return refrescar();
   switch (d.accion) {
     case 'nuevo-evento': return hojas.abrirEvento();
     case 'nuevo-movimiento': return hojas.abrirMovimiento();

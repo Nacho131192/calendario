@@ -64,4 +64,4 @@ Piezas:
 1. Hecha. Esqueleto instalable con el estilo Salvia, pantalla «Hoy» y formularios de evento y movimiento.
 2. Hecha. Servidor en Cloudflare: sincronización y avisos push (adelantada a petición de Nacho).
 3. Hecha. Calendario mensual y semanal, movimientos, fijos (crear, editar, confirmar, «sin cargo este mes», cuotas restantes) y editar o borrar cualquier elemento.
-4. Resumen mensual con gráfico.
+4. Hecha. Resumen: gasto por categoría con barras comparadas con el mes anterior y evolución de seis meses.
